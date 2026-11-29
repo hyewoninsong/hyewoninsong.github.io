@@ -1,6 +1,6 @@
 ---
 title: "A calendar on top of the timetable — alternating weeks and \"this day only\" changes"
-date: 2026-11-28T21:43:14+09:00
+date: 2026-11-29T17:31:13+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "data", "android"]
 summary: "Assign a timetable to each week (alternating weeks included) and keep cancellations and makeup classes on their dates only. The grid was reused as is."
@@ -1302,6 +1302,76 @@ Removing the value and recomputing at each of the four ways to move an occurrenc
 
 It was checked by a unit test on the input alone. This time a UI test selects the moved occurrence, goes to the previous week and comes back, and we looked at all three captures. Verified on iPhone by swiping; the chip path, iPad and a real device are still to check.
 
+## 2026-11-28 late night — drag a block while its menu is open, and the menu still remembered the block from before the drag
+
+An occurrence moved as "This schedule only" leaves a dashed outline at its original slot; tapping the outline opens a menu with "Undo move" and "Select moved schedule". With that menu still open, drag or resize the moved block, then tap "Select moved schedule": the block snapped back to where it was before the drag.
+
+The menu held the block **by value**, captured at the tap. A struct copy does not hear about later saves. The menu item passed that copy to the selection routine, which filled its editing snapshot from it, and the grid redrew the old position.
+
+A day earlier this could not happen. As a system menu it blocked other input while open. Then two changes landed together: the menu became a card the grid draws itself, and tapping the outline also selects the moved block. A hand-drawn card blocks nothing and the block is already selected, so it drags right away. We only tested "open, then pick".
+
+The first fix was one line: at the moment of the tap, look the block up again by id. But a block moving under an open menu was odd in itself, so drags and long presses no longer start while the menu is up. An attempted drag just closes the menu, the same as a tap outside the card. Closing the menu and letting the drag continue lost: a tap outside only dismisses, so a drag that goes through would split the grammar. The lookup stays as a guard.
+
+The rule we kept: a custom menu loses what a modal one gives for free, namely nothing else happening while it is open. Decide which gestures to block, and tap each item after each one you leave. A menu should hold an id, not a value. This fix is covered by a unit test only; it has not been checked on screen yet.
+
+## 2026-11-29 — the edge date chip covered a neighbour's title, so it now picks a spot that avoids titles
+
+An occurrence moved to another week leaves a date chip ("← 12. 2.") at the grid's edge. That chip sat on top of the title of whatever event was in the edge column, and not by chance: the chip stood at the mid-height of the vacated slot, titles are centered in their blocks, and other occurrences of the same series share the same time. If one of them was in the edge column, the chip always covered its title.
+
+The chip now picks a spot within the vertical span of the slot (or of the arrived block):
+
+| Order | Spot | When |
+|---|---|---|
+| 1 | Inside the top | Default — a same-time occurrence has its title in the middle, so the top is free |
+| 2 | Inside the bottom | Another event's title sits at the top spot's height |
+| 3 | Middle | Top and bottom are both taken |
+
+It avoids the title of every event in the edge column, repeating or one-off. A fixed "always at the top" rule was the first idea, but a one-off event can put its title at any height.
+
+![Two occurrences moved into next week — the two date chips at the left edge stack inside the top of the block and the Drill titles stay readable; the selected block's thread runs from its top corner to the chip](/blog/2026-11-09-timetable-calendar-plan/edge-chip-above-title.png)
+
+### A decoration that chooses its spot tends to flicker
+
+Two days earlier the thread's end was hopping between a block's top and bottom corners on its own, because a rule's boundary sat exactly where its input normally rests. This change adds two more such choices (the chip's spot, and the thread corner that follows from it), so three rules went in with it.
+
+- **The spot is chosen from saved events only.** A block being dragged, or a spring's in-between value, never feeds the decision. During a drag the chip keeps its spot and follows the block; it re-picks once after the drop.
+- **Common layouts stay off the boundary.** Back-to-back events touch at exactly the same coordinate. The chip is inset 4pt and needs only 1pt of clearance from a title, so adjacent events always count as "not overlapping".
+- **A choice that follows from another is passed along, not re-derived.** A chip at the top means the thread lands on the block's top corner. Deriving that again from heights would put a 52pt-tall block exactly on the old boundary, so the chip's spot hands the corner over as a value.
+
+Avoiding titles live during a drag lost: the chip would jump every time the dragged block crossed a title's edge. Moving the chip into the time-axis gutter lost because the right edge has no gutter, and pushing the title aside lost because titles would shift on every selection.
+
+Checked on an iPhone simulator in both weeks. Motion during a drag, iPad, Arabic and real devices are unverified. A chip pushed down by stacking can still cover a title, and very short events only have room for the middle.
+
+## 2026-11-29 evening — in a period-based calendar the original-slot outline slid off the bottom of the screen
+
+In a period-based calendar, moving one occurrence of a repeating event with "This event only" made the dashed outline of its original slot slide downward and vanish on release. The thread that ties the outline to the block came up from somewhere below the screen. Time-based calendars were fine.
+
+### Two coordinate systems, and one input path skipped the conversion
+
+Period mode keeps two sets of numbers. Storage uses wall-clock time (10:00 is minute 600); the grid draws in virtual minutes, where each period is a 60-minute cell (period 2 starts at 60). The host converts the week's events before handing them to the grid.
+
+The original-slot outline is not in that list. It is computed from the recurrence rule, so the grid asks the store for it directly, and that path never passes the conversion. Minute 600 landed on the virtual axis as-is, several screens down.
+
+The "slide" was a layer hand-off. During the drag, the solid outline comes from the pre-drag block, already in virtual minutes. On release the original-slot layer takes over under the same occurrence id with a wall-clock value, and the position spring animated from the right place to the wrong one.
+
+The compiler cannot see it: both values are the same event type. In time-based mode the conversion is the identity, so the screen is right too.
+
+### One layer missed it, three more copied it
+
+Four layers had the same hole: the slot of an occurrence moved within the week, the slot of one moved to another week, the slot of a deleted occurrence, and neighbouring-week occurrences that slide in while a daily series is dragged. The first one missed it and the later ones were modelled on it.
+
+The fix is a one-line function: an event read from the store for drawing is placed in grid coordinates first. It is applied once, where each list is built, because drawing, hit targets, threads and date chips all read the same lists. The store keeps returning wall-clock values, since the month view and selection logic read them that way.
+
+![A period-based calendar — the dashed outline sits in Tuesday's period 3 cell and the thread runs to the block moved to Friday, with the outline's menu open](/blog/2026-11-09-timetable-calendar-plan/period-outline-in-slot.png)
+
+### Every check had been run on a time-based calendar
+
+The sample data, the automated probes and the manual checklist for calendars were all time-based. So there is now a launch setting that makes the sample calendar period-based, and a probe that taps the Tuesday cell at the height of the unmoved Monday block and expects the outline's menu. It was confirmed to fail on the old code first.
+
+Two rules came out of it. If a view receives converted values but also reads the store itself, those values go through the same conversion. And a new drawing layer gets one capture in a setting where the conversion is not the identity.
+
+Verified on an iPhone simulator for an occurrence moved within the week (outline, thread, menu). The release motion, the other three layers and iPad go through the same function but were not looked at.
+
 ## History
 
 - 2026-11-09, early morning — calendar phase 1: week assignment, day-only exceptions, month view, virtual timetable.
@@ -1359,3 +1429,6 @@ It was checked by a unit test on the input alone. This time a UI test selects th
 - 2026-11-27 — the edge date chip slid across the grid on a week change: it was identified by an occurrence id that survives the change, so its position spring interpolated between the two weeks. The chip is now keyed by id, end and date.
 - 2026-11-27 — the dashed-outline menu moved from the horizontal system strip to the same vertical card as the scope menu. Splitting by role (choices vertical, short actions horizontal) lost: alternating shapes, and pagination in long languages.
 - 2026-11-28 night — a regression dropped the selection of a moved occurrence on every week change: a value added to an `onChange` input was read from the week on screen and flipped on the change itself, erasing the carried selection. The carry is no longer recomputed when the selected occurrence is not in that week.
+- 2026-11-28 late night — with the outline menu open, dragging or resizing the moved block and then tapping "Select moved schedule" snapped it back: the menu held a copy of the block from when it opened. Drags and long presses are blocked while the menu is up, and the action looks the block up by id.
+- 2026-11-29 — the edge date chip covered titles in the edge column. It now takes the first of top, bottom, middle that clears every title; the spot is chosen from saved events only (unchanged during a drag) and decides the thread's corner.
+- 2026-11-29 evening — in a period-based calendar, moving an occurrence with "This event only" sent its original-slot outline sliding off the bottom, with the thread rising from off screen. The grid draws in virtual minutes but the slot was read from the store in wall-clock time and placed as-is. One function now converts what the grid reads itself (moved, away and deleted slots, neighbouring-week occurrences).
