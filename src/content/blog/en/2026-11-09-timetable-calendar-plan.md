@@ -1,6 +1,6 @@
 ---
 title: "A calendar on top of the timetable — alternating weeks and \"this day only\" changes"
-date: 2026-11-28T23:15:47+09:00
+date: 2026-11-29T11:51:53+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "data", "android"]
 summary: "Assign a timetable to each week (alternating weeks included) and keep cancellations and makeup classes on their dates only. The grid was reused as is."
@@ -1314,6 +1314,34 @@ The first fix was one line: at the moment of the tap, look the block up again by
 
 The rule we kept: a custom menu loses what a modal one gives for free, namely nothing else happening while it is open. Decide which gestures to block, and tap each item after each one you leave. A menu should hold an id, not a value. This fix is covered by a unit test only; it has not been checked on screen yet.
 
+## 2026-11-29 — the edge date chip covered a neighbour's title, so it now picks a spot that avoids titles
+
+An occurrence moved to another week leaves a date chip ("← 12. 2.") at the grid's edge. That chip sat on top of the title of whatever event was in the edge column, and not by chance: the chip stood at the mid-height of the vacated slot, titles are centered in their blocks, and other occurrences of the same series share the same time. If one of them was in the edge column, the chip always covered its title.
+
+The chip now picks a spot within the vertical span of the slot (or of the arrived block):
+
+| Order | Spot | When |
+|---|---|---|
+| 1 | Inside the top | Default — a same-time occurrence has its title in the middle, so the top is free |
+| 2 | Inside the bottom | Another event's title sits at the top spot's height |
+| 3 | Middle | Top and bottom are both taken |
+
+It avoids the title of every event in the edge column, repeating or one-off. A fixed "always at the top" rule was the first idea, but a one-off event can put its title at any height.
+
+![Two occurrences moved into next week — the two date chips at the left edge stack inside the top of the block and the Drill titles stay readable; the selected block's thread runs from its top corner to the chip](/blog/2026-11-09-timetable-calendar-plan/edge-chip-above-title.png)
+
+### A decoration that chooses its spot tends to flicker
+
+Two days earlier the thread's end was hopping between a block's top and bottom corners on its own, because a rule's boundary sat exactly where its input normally rests. This change adds two more such choices (the chip's spot, and the thread corner that follows from it), so three rules went in with it.
+
+- **The spot is chosen from saved events only.** A block being dragged, or a spring's in-between value, never feeds the decision. During a drag the chip keeps its spot and follows the block; it re-picks once after the drop.
+- **Common layouts stay off the boundary.** Back-to-back events touch at exactly the same coordinate. The chip is inset 4pt and needs only 1pt of clearance from a title, so adjacent events always count as "not overlapping".
+- **A choice that follows from another is passed along, not re-derived.** A chip at the top means the thread lands on the block's top corner. Deriving that again from heights would put a 52pt-tall block exactly on the old boundary, so the chip's spot hands the corner over as a value.
+
+Avoiding titles live during a drag lost: the chip would jump every time the dragged block crossed a title's edge. Moving the chip into the time-axis gutter lost because the right edge has no gutter, and pushing the title aside lost because titles would shift on every selection.
+
+Checked on an iPhone simulator in both weeks. Motion during a drag, iPad, Arabic and real devices are unverified. A chip pushed down by stacking can still cover a title, and very short events only have room for the middle.
+
 ## History
 
 - 2026-11-09, early morning — calendar phase 1: week assignment, day-only exceptions, month view, virtual timetable.
@@ -1372,3 +1400,4 @@ The rule we kept: a custom menu loses what a modal one gives for free, namely no
 - 2026-11-27 — the dashed-outline menu moved from the horizontal system strip to the same vertical card as the scope menu. Splitting by role (choices vertical, short actions horizontal) lost: alternating shapes, and pagination in long languages.
 - 2026-11-28 night — a regression dropped the selection of a moved occurrence on every week change: a value added to an `onChange` input was read from the week on screen and flipped on the change itself, erasing the carried selection. The carry is no longer recomputed when the selected occurrence is not in that week.
 - 2026-11-28 late night — with the outline menu open, dragging or resizing the moved block and then tapping "Select moved schedule" snapped it back: the menu held a copy of the block from when it opened. Drags and long presses are blocked while the menu is up, and the action looks the block up by id.
+- 2026-11-29 — the edge date chip covered titles in the edge column. It now takes the first of top, bottom, middle that clears every title; the spot is chosen from saved events only (unchanged during a drag) and decides the thread's corner.
