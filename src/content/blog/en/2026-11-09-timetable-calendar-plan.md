@@ -1,6 +1,6 @@
 ---
 title: "A calendar on top of the timetable — alternating weeks and \"this day only\" changes"
-date: 2026-11-29T11:51:53+09:00
+date: 2026-11-29T17:31:13+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "data", "android"]
 summary: "Assign a timetable to each week (alternating weeks included) and keep cancellations and makeup classes on their dates only. The grid was reused as is."
@@ -1342,6 +1342,36 @@ Avoiding titles live during a drag lost: the chip would jump every time the drag
 
 Checked on an iPhone simulator in both weeks. Motion during a drag, iPad, Arabic and real devices are unverified. A chip pushed down by stacking can still cover a title, and very short events only have room for the middle.
 
+## 2026-11-29 evening — in a period-based calendar the original-slot outline slid off the bottom of the screen
+
+In a period-based calendar, moving one occurrence of a repeating event with "This event only" made the dashed outline of its original slot slide downward and vanish on release. The thread that ties the outline to the block came up from somewhere below the screen. Time-based calendars were fine.
+
+### Two coordinate systems, and one input path skipped the conversion
+
+Period mode keeps two sets of numbers. Storage uses wall-clock time (10:00 is minute 600); the grid draws in virtual minutes, where each period is a 60-minute cell (period 2 starts at 60). The host converts the week's events before handing them to the grid.
+
+The original-slot outline is not in that list. It is computed from the recurrence rule, so the grid asks the store for it directly, and that path never passes the conversion. Minute 600 landed on the virtual axis as-is, several screens down.
+
+The "slide" was a layer hand-off. During the drag, the solid outline comes from the pre-drag block, already in virtual minutes. On release the original-slot layer takes over under the same occurrence id with a wall-clock value, and the position spring animated from the right place to the wrong one.
+
+The compiler cannot see it: both values are the same event type. In time-based mode the conversion is the identity, so the screen is right too.
+
+### One layer missed it, three more copied it
+
+Four layers had the same hole: the slot of an occurrence moved within the week, the slot of one moved to another week, the slot of a deleted occurrence, and neighbouring-week occurrences that slide in while a daily series is dragged. The first one missed it and the later ones were modelled on it.
+
+The fix is a one-line function: an event read from the store for drawing is placed in grid coordinates first. It is applied once, where each list is built, because drawing, hit targets, threads and date chips all read the same lists. The store keeps returning wall-clock values, since the month view and selection logic read them that way.
+
+![A period-based calendar — the dashed outline sits in Tuesday's period 3 cell and the thread runs to the block moved to Friday, with the outline's menu open](/blog/2026-11-09-timetable-calendar-plan/period-outline-in-slot.png)
+
+### Every check had been run on a time-based calendar
+
+The sample data, the automated probes and the manual checklist for calendars were all time-based. So there is now a launch setting that makes the sample calendar period-based, and a probe that taps the Tuesday cell at the height of the unmoved Monday block and expects the outline's menu. It was confirmed to fail on the old code first.
+
+Two rules came out of it. If a view receives converted values but also reads the store itself, those values go through the same conversion. And a new drawing layer gets one capture in a setting where the conversion is not the identity.
+
+Verified on an iPhone simulator for an occurrence moved within the week (outline, thread, menu). The release motion, the other three layers and iPad go through the same function but were not looked at.
+
 ## History
 
 - 2026-11-09, early morning — calendar phase 1: week assignment, day-only exceptions, month view, virtual timetable.
@@ -1401,3 +1431,4 @@ Checked on an iPhone simulator in both weeks. Motion during a drag, iPad, Arabic
 - 2026-11-28 night — a regression dropped the selection of a moved occurrence on every week change: a value added to an `onChange` input was read from the week on screen and flipped on the change itself, erasing the carried selection. The carry is no longer recomputed when the selected occurrence is not in that week.
 - 2026-11-28 late night — with the outline menu open, dragging or resizing the moved block and then tapping "Select moved schedule" snapped it back: the menu held a copy of the block from when it opened. Drags and long presses are blocked while the menu is up, and the action looks the block up by id.
 - 2026-11-29 — the edge date chip covered titles in the edge column. It now takes the first of top, bottom, middle that clears every title; the spot is chosen from saved events only (unchanged during a drag) and decides the thread's corner.
+- 2026-11-29 evening — in a period-based calendar, moving an occurrence with "This event only" sent its original-slot outline sliding off the bottom, with the thread rising from off screen. The grid draws in virtual minutes but the slot was read from the store in wall-clock time and placed as-is. One function now converts what the grid reads itself (moved, away and deleted slots, neighbouring-week occurrences).
