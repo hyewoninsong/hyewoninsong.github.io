@@ -1,6 +1,6 @@
 ---
 title: "A calendar on top of the timetable — alternating weeks and \"this day only\" changes"
-date: 2026-11-29T17:31:13+09:00
+date: 2026-12-01T11:40:00+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "data", "android"]
 summary: "Assign a timetable to each week (alternating weeks included) and keep cancellations and makeup classes on their dates only. The grid was reused as is."
@@ -1372,6 +1372,36 @@ Two rules came out of it. If a view receives converted values but also reads the
 
 Verified on an iPhone simulator for an occurrence moved within the week (outline, thread, menu). The release motion, the other three layers and iPad go through the same function but were not looked at.
 
+## 2026-12-01 — select "All events" and the grid edge now says the selection runs past this week
+
+Selecting a repeating event with "All events" or "This and following" outlines its blocks in the visible week. The screen is one week, though, and nothing showed that last week's and next week's occurrences were selected too. A small black half-capsule now sits at the left and right edge of the grid.
+
+![Week view with a repeating event selected as "All events": black half-capsules pointing outward at both grid edges; the left one sits just above the selected block in the edge column](/blog/2026-11-09-timetable-calendar-plan/reach-mark-both-sides.png)
+
+| Scope | Earlier edge | Later edge |
+|---|---|---|
+| All events | if occurrences remain in earlier weeks | if occurrences remain in later weeks |
+| This and following | none (unless the selection was carried from an earlier week) | if occurrences remain in later weeks |
+| This event only | none | none |
+
+![Same week, Tuesday selected as "This and following": Monday has no outline and only the right edge has a mark](/blog/2026-11-09-timetable-calendar-plan/reach-mark-following.png)
+
+The mark stands at the selected block's height and is not tappable. Stepping to the previous or next occurrence is already the job of the `‹` `›` buttons beside the info pill.
+
+### This is not the thread coming back
+
+On 2026-11-23 the thread between repeating blocks was removed, and the "continues into other weeks" signal went with it; no knot was supposed to read as "continues". In use, that answers "does this series continue" but not "how far does my selection reach". With "This and following", earlier weeks are out of scope, yet a knotless block looks the same on both sides.
+
+The thread lost for three reasons, and the mark is built against each. The thread spoke by shape, and for monthly events it flowed toward weeks with no occurrence; the mark is switched on by walking the recurrence rule, skipping deleted occurrences, and it means "there is more that way", not "next week". The thread repeated what the outline said; the mark only speaks about what is outside the week. The thread rode every block; the mark is fixed to the edge and follows the selected block vertically only.
+
+Two other options lost: a mark in the date header row (no overlap, but no visible tie to the event), and dotted tails from each outline toward the edge (three occurrences, three tails, and it looked like the thread).
+
+### The first capture showed the mark covering its own block's handle
+
+The mark tries the block's middle height first, then top, then bottom, avoiding titles in the edge column. When the selected block itself was in the edge column, the mark covered its corner and the end of its resize handle. In that case it now stands just above the block, or just below when there is no room.
+
+Checked on iPhone in Korean. iPad, the folding iPhone, right-to-left languages and period-based calendars are not yet checked.
+
 ## History
 
 - 2026-11-09, early morning — calendar phase 1: week assignment, day-only exceptions, month view, virtual timetable.
@@ -1432,3 +1462,4 @@ Verified on an iPhone simulator for an occurrence moved within the week (outline
 - 2026-11-28 late night — with the outline menu open, dragging or resizing the moved block and then tapping "Select moved schedule" snapped it back: the menu held a copy of the block from when it opened. Drags and long presses are blocked while the menu is up, and the action looks the block up by id.
 - 2026-11-29 — the edge date chip covered titles in the edge column. It now takes the first of top, bottom, middle that clears every title; the spot is chosen from saved events only (unchanged during a drag) and decides the thread's corner.
 - 2026-11-29 evening — in a period-based calendar, moving an occurrence with "This event only" sent its original-slot outline sliding off the bottom, with the thread rising from off screen. The grid draws in virtual minutes but the slot was read from the store in wall-clock time and placed as-is. One function now converts what the grid reads itself (moved, away and deleted slots, neighbouring-week occurrences).
+- 2026-12-01 — when a selection made with "All events" or "This and following" also covers occurrences outside the visible week, a mark stands at the grid edge. It restores the "continues" signal dropped with the thread on 11-23, driven by the recurrence rule instead of a drawn line; it stands just above the block when the selected block is in the edge column.
