@@ -1,6 +1,6 @@
 ---
 title: "A calendar on top of the timetable — alternating weeks and \"this day only\" changes"
-date: 2026-12-01T11:40:00+09:00
+date: 2026-12-01T15:04:49+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "data", "android"]
 summary: "Assign a timetable to each week (alternating weeks included) and keep cancellations and makeup classes on their dates only. The grid was reused as is."
@@ -1376,7 +1376,7 @@ Verified on an iPhone simulator for an occurrence moved within the week (outline
 
 Selecting a repeating event with "All events" or "This and following" outlines its blocks in the visible week. The screen is one week, though, and nothing showed that last week's and next week's occurrences were selected too. A small black half-capsule now sits at the left and right edge of the grid.
 
-![Week view with a repeating event selected as "All events": black half-capsules pointing outward at both grid edges; the left one sits just above the selected block in the edge column](/blog/2026-11-09-timetable-calendar-plan/reach-mark-both-sides.png)
+![Week view with a repeating event selected as "All events": black half-capsules pointing outward at both grid edges; the selected block is in the edge column, so both sit just above it at the same height](/blog/2026-11-09-timetable-calendar-plan/reach-mark-both-sides.png)
 
 | Scope | Earlier edge | Later edge |
 |---|---|---|
@@ -1399,6 +1399,8 @@ Two other options lost: a mark in the date header row (no overlap, but no visibl
 ### The first capture showed the mark covering its own block's handle
 
 The mark tries the block's middle height first, then top, then bottom, avoiding titles in the edge column. When the selected block itself was in the edge column, the mark covered its corner and the end of its resize handle. In that case it now stands just above the block, or just below when there is no room.
+
+That fix exposed another mismatch: only the left mark moved up, so the two marks sat at different heights. Each edge had been choosing its own spot. The height is now chosen once, and when one side has to move, the other moves with it.
 
 Checked on iPhone in Korean. iPad, the folding iPhone, right-to-left languages and period-based calendars are not yet checked.
 
@@ -1462,4 +1464,4 @@ Checked on iPhone in Korean. iPad, the folding iPhone, right-to-left languages a
 - 2026-11-28 late night — with the outline menu open, dragging or resizing the moved block and then tapping "Select moved schedule" snapped it back: the menu held a copy of the block from when it opened. Drags and long presses are blocked while the menu is up, and the action looks the block up by id.
 - 2026-11-29 — the edge date chip covered titles in the edge column. It now takes the first of top, bottom, middle that clears every title; the spot is chosen from saved events only (unchanged during a drag) and decides the thread's corner.
 - 2026-11-29 evening — in a period-based calendar, moving an occurrence with "This event only" sent its original-slot outline sliding off the bottom, with the thread rising from off screen. The grid draws in virtual minutes but the slot was read from the store in wall-clock time and placed as-is. One function now converts what the grid reads itself (moved, away and deleted slots, neighbouring-week occurrences).
-- 2026-12-01 — when a selection made with "All events" or "This and following" also covers occurrences outside the visible week, a mark stands at the grid edge. It restores the "continues" signal dropped with the thread on 11-23, driven by the recurrence rule instead of a drawn line; it stands just above the block when the selected block is in the edge column.
+- 2026-12-01 — when a selection made with "All events" or "This and following" also covers occurrences outside the visible week, a mark stands at the grid edge. It restores the "continues" signal dropped with the thread on 11-23, driven by the recurrence rule instead of a drawn line; it stands just above the block when the selected block is in the edge column, and both marks always share one height.
