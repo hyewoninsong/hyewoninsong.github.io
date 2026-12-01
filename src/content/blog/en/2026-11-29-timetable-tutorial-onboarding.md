@@ -1,9 +1,9 @@
 ---
 title: "Two tutorials instead of one: first install starts at the + button, replay covers editing only"
-date: 2026-11-29T02:16:38+09:00
+date: 2026-12-02T03:58:00+09:00
 app: "timetable"
 tags: ["devlog", "design", "swiftui"]
-summary: "A fresh install now opens on an empty home and walks you to the + button to create your first timetable or calendar. Replay skips that and runs only the ten editing steps."
+summary: "A fresh install now opens on an empty home and walks you to the + button to create your first timetable or calendar. Replay skips that and runs only the ten editing steps. Calendars add two more: set a repeat, then pick how far a change reaches."
 ---
 
 A fresh install now opens on an empty home screen. The guide points at the + button, you create your first timetable or calendar yourself, and only then does it teach creating and moving events. Replay covers that second half only.
@@ -17,6 +17,7 @@ The app used to create a "My Timetable" for you and start the tutorial on its gr
 | First install | Empty home → welcome card → ring and finger on + → creation sheet → editing steps on the new document |
 | Replay | Create → move → resize → edit → duplicate → delete → undo → redo → settings shortcut → lock |
 | From a calendar's month view | One extra step first: open a week |
+| Calendars (since 2026-12-02) | Two more steps after edit: repeat, then repeat scope |
 
 ![An empty home with a coach card and a ring on the + button](/blog/timetable-tutorial-onboarding/home-add-step.png)
 
@@ -55,3 +56,39 @@ Three screens read the same progress: home, month view and the grid. A step that
 ## Where it stands
 
 Checked on screen on iPhone from a fresh install through week view. The iPad two-pane layout and right-to-left languages have not been looked at yet.
+
+## 2026-12-02 — Calendars now teach the repeat scope menu
+
+Tapping a repeating event in a calendar asks a question before it selects anything: this event only, this and following, or all events. The guide never showed that menu, so the first time you met it you met it cold.
+
+Calendar guides now have two more steps after edit.
+
+| Step | What you do | When it advances |
+|---|---|---|
+| Repeat | Open an event, set a repeat such as weekly, save | The visible week has a repeating event |
+| Repeat scope | Tap a repeating event and pick one option | You pick from the menu |
+
+While the menu is up, the card spells out each option on its own line: just this day, this day and everything after, first to last. The menu gets a ring and the finger taps a different row each cycle, so it never reads as "pick this one".
+
+![The scope menu beside a repeating event, with the coach card explaining what each option changes](/blog/timetable-tutorial-onboarding/scope-menu.png)
+
+There are two steps because a new calendar has nothing repeating in it. The event the guide just had you create is a one-off, so a menu-only step would have nothing to tap. In the edit form the repeat step shows a one-line hint rather than a finger demo; the Repeat row sits in different places on iPhone and iPad.
+
+![The event edit sheet with a hint at the bottom telling you to set a repeat and save](/blog/timetable-tutorial-onboarding/repeat-hint.png)
+
+If the calendar already has a repeating event in view, the repeat step passes on its own and the total on the counter stays the same.
+
+What lost:
+
+- **Skip the step when nothing repeats.** People starting from an empty calendar would never see it.
+- **Have the guide create a repeating event for you.** Every step so far advances only on something you did.
+- **Advance on the save button.** There are three ways to save. Watching the data instead covers all of them and gives the "already there" skip for free.
+
+One snag: after saving, the event stays selected, and a tap on a selected event opens the editor instead of the menu. The guide clears the selection once when the scope step begins.
+
+Checked on iPhone from repeat through picking a scope. The iPad edit pane and languages other than Korean have not been looked at yet.
+
+## History
+
+- 2026-11-29 — Split the guide into first install and replay; added "open a week" for calendars.
+- 2026-12-02 — Added the repeat and repeat scope steps for calendars.
