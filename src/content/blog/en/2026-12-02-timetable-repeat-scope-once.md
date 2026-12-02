@@ -24,15 +24,23 @@ One rule: **the scope is set when you select on the grid, and drag, live preview
 
 On iPhone the editor covers the grid, so the outlines are hidden. The editor's title now carries the scope instead of "Edit Schedule".
 
-![The editor title shows the chosen scope; the Repeat row is dimmed with a one-line reason](/blog/2026-12-02-timetable-repeat-scope-once/sheet-this-only.png)
+![The editor title shows the chosen scope; title, color and Repeat are dimmed, with a one-line reason at the top](/blog/2026-12-02-timetable-repeat-scope-once/sheet-this-only.png)
 
 There is no scope control inside the editor: two places to choose would bring the conflict back. If you picked wrong, close and pick again. Only in the wide side-by-side layout, tapping the open block again reopens the scope menu, and the outlines and preview change together.
 
-## "This schedule only" cannot change the repeat rule
+## "This schedule only" edits only what belongs to that occurrence
 
-One late question remained: changing the repeat pattern after choosing a single occurrence. A single occurrence has no rule, so we used to ask again. Now the repeat controls are dimmed with a one-line reason, rather than hidden, because a missing setting reads as a removed feature.
+One late question remained: changing the repeat pattern after choosing a single occurrence. A single occurrence has no rule, so we used to ask again. Now the repeat controls are dimmed rather than hidden, because a missing setting reads as a removed feature.
+
+Title, color and the shared note are locked for the same reason. They cannot differ per occurrence, so editing them in a "This schedule only" editor used to change the whole series, under a title that said otherwise. What stays editable is what belongs to the occurrence: time, day, alert, and the note for that date. One line at the top of the editor explains all the dimmed fields.
 
 A side effect: occurrences that were moved to another day used to select as "This schedule only" without asking. With the rule locked in that scope, there would be no way to reach the series from them, so they now show the menu too.
+
+## What removing the question exposed
+
+A UI test caught this: choose "This schedule only", write a date note, save, then tap trash. The whole series was deleted.
+
+A three-day-old rule reset the selection to the default scope after a note-only save, because that save never asked for a scope. With the scope now chosen up front, the rule silently widened the selection to the whole series, and the delete alert that used to catch it was gone. The rule is removed: no save changes the selection's scope. When you remove a confirmation, look for what it was quietly guarding.
 
 ## What lost
 
@@ -42,4 +50,4 @@ A side effect: occurrences that were moved to another day used to select as "Thi
 
 ## Where it stands
 
-A long press selects with the default scope, the whole series, because the gesture doubles as a drag. Trash in that state removes the series. It is visible and undoable, and it is the spot to watch. Title, color and the shared note still apply to the whole series in any scope. Verified on iPhone only so far.
+A long press selects with the default scope, the whole series, because the gesture doubles as a drag. Trash in that state removes the series. It is visible and undoable, and it is the spot to watch. Verified on iPhone only so far.
