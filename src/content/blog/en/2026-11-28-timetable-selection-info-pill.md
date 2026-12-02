@@ -20,7 +20,7 @@ The two captures below are from the first version, with the time column on the l
 
 ## Scope left the pill
 
-"This event / this and following / all events" took the most room and pushed the period into a short numeric form or onto a second line. It is also chosen elsewhere: tapping a recurring event asks for the scope before selecting it, and the editor's ✓ asks before saving. So the pill no longer shows or changes it.
+"This event / this and following / all events" took the most room and pushed the period into a short numeric form or onto a second line. It is also chosen elsewhere: tapping a recurring event asks for the scope before selecting it (at the time the editor's ✓ also asked before saving; since 2026-12-02 the tap is the only place). So the pill no longer shows or changes it.
 
 ## Tap to edit, unless locked
 
