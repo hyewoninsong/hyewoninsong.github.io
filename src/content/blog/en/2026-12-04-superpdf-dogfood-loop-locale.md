@@ -1,6 +1,6 @@
 ---
 title: "Korean phone, English dates — what only showed up when we walked the app"
-date: 2026-12-04T00:39:18+09:00
+date: 2026-12-04T04:51:31+09:00
 app: "superpdf"
 tags: ["devlog", "design", "swiftui"]
 summary: "Before release we used SuperPDF the way a first-time reader would, one goal at a time. Eighteen findings; the biggest was a locale bug nobody had seen for months."
@@ -49,10 +49,47 @@ One side effect: the overflow button is now named the same as the app's own "Mor
 
 Of eighteen findings, eight would make a reader hesitate. Five are fixed and re-walked; three were earlier decisions with recorded reasons and went back to the owner with suggestions.
 
+## 2026-12-04 — Ten more rounds, one condition at a time
+
+Ten more rounds the same day, now over eleven goals (pen, crop and text boxes; folders; a twenty-page book; view settings). Each round changed one condition, and each condition surfaced a different kind of problem.
+
+| Condition | What it surfaced |
+|---|---|
+| Dark mode | In vertical scroll the "Night" page tone left pages white; crop scrolled the page instead of dragging |
+| Large text | Toast sentences cut off on one line; fixed-width popovers overflowing |
+| iPad | The keyboard shrank the book pane, flipping a single page into a tiny two-page spread |
+| Small iPhone | The toast's "View" link sat 7pt from the Done button |
+| iPad + dark | Body text showed through the bottom tool row while editing in vertical scroll |
+
+None of these would have shown on one light-mode iPhone, however many times it was walked.
+
+### "Night" was checked and the page stayed white
+
+Vertical scroll is drawn by `PDFView`, and the tone is applied when a page draws its tiles. On a tone change the code called `setNeedsDisplay()` on the page layers — which PDFKit ignores for tiles. A log in the draw function counted 21 draws in the original tone after picking Night, and none in Night.
+
+It had only ever worked in light mode by accident: picking Night also switches the screen to a dark appearance, and PDFKit does discard its tiles on an appearance change. With the system already dark, nothing changed and nothing redrew.
+
+The fix takes the same route on purpose: flip `overrideUserInterfaceStyle` to the opposite for one run loop and restore it. Pages draw from the tone, not the appearance, so the only visible effect is fresh tiles — 20 Night draws in the log.
+
+Two habits from this: count calls to the draw function rather than trusting a screen that happened to change, and walk combinations where only one of two linked settings moves.
+
+### A fix that needed fixing
+
+The scrim added under the tool row on iPad stopped at the safe-area line on iPhone, with text reappearing in the home-indicator strip. A view with a fixed height does not grow with `ignoresSafeArea`. Only the final walk on a different device caught it.
+
+### When the walker was wrong
+
+- The test runner restarted once and silently skipped a whole goal; the summary showed ten passes and no failure. Count passes against the list.
+- The app remembers the last tool, so one round's last goal changed how the next round's first goal started. Each goal now sets what it depends on and restores what it changed.
+- Steps written on a phone failed on iPad where a popover becomes an inline row and a toast becomes a split view.
+
+Forty-six findings over twelve rounds. Of twenty-two that would make a reader hesitate, eighteen are fixed and re-walked, and four touch earlier decisions and went to the owner — including that on books over ten pages the wider page counter pushes Read Aloud into the system overflow menu on a portrait iPhone. The last round ended with nothing new.
+
 ## Not yet covered
 
-One portrait iPhone only. Dark mode, large text, the foldable and iPad each need the same seven walks, and dictation and voices need a real device.
+The foldable and landscape are still unwalked. Dictation and voices need a real device, as does a keyboard that appeared alongside the overflow menu in simulator tests only.
 
 ## History
 
 - 2026-12-04 — two rounds over seven goals; development region `ko`; tools stay while editing; Collect naming and return
+- 2026-12-04 — ten more rounds: dark, large text, iPad, small iPhone; page tone under system dark; bottom scrim; toast vs. Done button
