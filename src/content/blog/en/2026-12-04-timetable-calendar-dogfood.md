@@ -1,6 +1,6 @@
 ---
 title: "Ten rounds of using our own calendar — each fix became the next round's problem"
-date: 2026-12-04T02:10:04+09:00
+date: 2026-12-04T06:38:05+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "design"]
 summary: "We stopped reading code and used the calendar ten times, one job per round. New events now land on today or the date you tapped, a saved event is always visible, and the block you just moved no longer hides under the info pill."
@@ -46,4 +46,27 @@ After the dark mode and large text rounds, the "default" re-walk came back dark.
 
 ## Where it stands
 
-Ten rounds, 17 findings, 9 fixed, nothing new blocking in the final walk. All of it on an iPhone in Korean; iPad, right-to-left languages and real-device haptics are still unseen.
+Ten rounds, 17 findings, 9 fixed, nothing new blocking in the final walk. These ten were all on an iPhone in Korean; iPad and other languages came in the twenty rounds below, and real-device haptics are still unseen.
+
+## 2026-12-04 evening — twenty more rounds, and rotating the iPad re-locked the grid
+
+Twenty more rounds under conditions the first ten never saw: iPad split view, period-based calendars, English, German and Arabic, long titles, dragging across weeks. One finding blocked people, and it was on iPad.
+
+Unlock the week grid in portrait, select an event, rotate to landscape: the grid came back locked with nothing selected. Rotate back, still locked.
+
+The calendar draws one pane when narrow and [week | edit] when wide, as two branches of an `if`. Both call the same grid view, but in SwiftUI a view's identity is its position in the code. Cross the branch and it is a new view; the lock and selection it held in `@State` start over. Sharing a view between two layouts shares code, not state.
+
+It went unseen for two reasons. Every iPad check started and ended in one orientation. And the edit pane reads the selection from outside the grid, so it kept showing the form after rotation; a single screenshot looked right unless you compared it with the grid's lock on the left.
+
+The fix is small: a plain box holding the lock and selection lives above the branch and is handed down. The grid writes to it on change, and a freshly created grid reads it once on appear, without animation. Leaving for the month view or another calendar clears it.
+
+![iPad calendar in landscape after rotation: the grid on the left is still unlocked with two recurring events outlined, and the edit pane on the right shows the same event](/blog/timetable-calendar-dogfood/ipad-rotate-keeps-selection.png)
+
+Smaller fixes: dragging a weekly series to the screen edge now says it cannot move to another week instead of doing nothing, pulling the display start time earlier no longer hides the new hours above the fold, "10 time" is "10 times", and Arabic weekday chips no longer break mid-word.
+
+Thirty rounds, 35 findings, nothing new blocking in the final walk. The timetable's own split view has the same branch shape and has not been rotated yet.
+
+## History
+
+- 2026-12-04 — ten rounds on iPhone in Korean.
+- 2026-12-04 evening — twenty more (iPad, other languages, period-based); lock and selection survive rotation.
