@@ -1,6 +1,6 @@
 ---
 title: "Korean phone, English dates — what only showed up when we walked the app"
-date: 2026-12-04T04:51:31+09:00
+date: 2026-12-04T10:25:35+09:00
 app: "superpdf"
 tags: ["devlog", "design", "swiftui"]
 summary: "Before release we used SuperPDF the way a first-time reader would, one goal at a time. Eighteen findings; the biggest was a locale bug nobody had seen for months."
@@ -85,6 +85,26 @@ The scrim added under the tool row on iPad stopped at the safe-area line on iPho
 
 Forty-six findings over twelve rounds. Of twenty-two that would make a reader hesitate, eighteen are fixed and re-walked, and four touch earlier decisions and went to the owner — including that on books over ten pages the wider page counter pushes Read Aloud into the system overflow menu on a portrait iPhone. The last round ended with nothing new.
 
+## 2026-12-04 — Closing the six deferred decisions
+
+Findings that touched an earlier recorded decision had been left alone with a suggestion attached. Six piled up, and the answers came the same day.
+
+The biggest was the top bar. Every reading control lives there — home, list, page number, view, Read Aloud, search, more — and seven do not fit on a portrait iPhone. iOS folds the overflow into its own menu, and once the page counter grew to "17 / 20", Read Aloud went with it. My options were to shorten the counter or reorder the bar; either way something hides. The reply was one line: can't they all just show?
+
+They can, if the page number leaves the bar. It is now a small pill at the bottom of the page, and tapping it opens the same page popover as before. Six icons remain in the bar and all fit, even on a narrower iPhone. The foldable's vertical bar already showed the page number this way, so this extends an existing shape rather than adding one. With the space freed, iOS squeezed the book title into a one-glyph gap, so the title is blank while reading.
+
+| What was wrong | How it closed |
+|---|---|
+| Page tools shown on the map-only screen | Only undo and redo remain there |
+| Two identical icons side by side in the settings row | A small chevron on the one that goes back up |
+| A plain drag in the underline tool turns the page or does nothing | Gesture unchanged; the "press and hold, then drag" hint returns, at most three times per launch |
+| A short collected list floats mid-screen on iPad | Lists that fit are pinned to the top |
+| A tiny two-page spread in iPad's stacked split | Left as is |
+
+The last one I worked out and dropped: the top pane is wide and short, so a single page is bound by height exactly as the spread is. Same page width, just empty space beside it.
+
+The drag hint first fired only on vertical drags, since horizontal ones turn the page. But the walk dragged along the line of text, as anyone trying to underline would. The direction test went away and the count cap took its place.
+
 ## Not yet covered
 
 The foldable and landscape are still unwalked. Dictation and voices need a real device, as does a keyboard that appeared alongside the overflow menu in simulator tests only.
@@ -93,3 +113,4 @@ The foldable and landscape are still unwalked. Dictation and voices need a real 
 
 - 2026-12-04 — two rounds over seven goals; development region `ko`; tools stay while editing; Collect naming and return
 - 2026-12-04 — ten more rounds: dark, large text, iPad, small iPhone; page tone under system dark; bottom scrim; toast vs. Done button
+- 2026-12-04 — six deferred decisions closed: page number pill on portrait iPhone, tools off the map screen, plain-drag hint, short lists pinned to top
