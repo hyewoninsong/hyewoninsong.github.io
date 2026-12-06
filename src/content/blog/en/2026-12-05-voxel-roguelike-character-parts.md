@@ -1,9 +1,9 @@
 ---
 title: "Body, hair and clothes as separate parts — two that work, one that does not"
-date: 2026-12-05T14:30:25+09:00
+date: 2026-12-05T23:30:28+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
-summary: "A character mesh generated from one picture is a single fused skin, so it cannot be rigged properly. We measured five ways of getting separate parts on one Mac. Body and hair work; clothes lifted from the concept as layers now read as the concept at rest."
+summary: "A character mesh generated from one picture is a single fused skin, so it cannot be rigged properly. We measured five ways of getting separate parts on one Mac. Body and hair work; clothes lifted from the concept as layers now read as the concept at rest. By evening we switched to a fused short-limbed SD character and fixed its texture by projecting the drawings."
 ---
 
 The [previous post](/en/blog/2026-12-04-voxel-roguelike-picture-to-mesh/) ended with a good-looking character mesh from a single picture. It could not move: body, clothes and hair are one skin, so raising an arm drags the whole lump. This time we measured ways of getting the parts separately. Nothing here is in the game yet.
@@ -72,7 +72,28 @@ Standing, it reads as a white top and a red hakama, and the skirt follows a leg 
 
 Redrawing a body inside the concept picture failed twelve times out of twelve: the model draws a second head behind the face it was told to keep. The body comes from its own picture, and only the garments' placement is carried over.
 
+## 2026-12-05, evening — no parts: the small character is made whole
+
+We changed direction. What the game shows is a short-limbed SD character, and that weakens the case for separate body, clothes and hair. The plan now is one sheet with a large illustration and the SD character's front and back beside it; the front and back become one fused mesh, which is reduced and rigged. The game only needs idle and attack.
+
+Measured, the path holds end to end. Front and back together gave a better back than the front alone. At 2.8 and at 4.5 heads, a figure drawn with its limbs clear of the body posed cleanly as one skin, and the clips played in the engine.
+
+The trouble was the texture after reduction. We blamed the mesh first; there were three causes.
+
+- **UV layout.** Auto-unwrapping the reduced mesh makes 7,000–8,500 islands that use 4–5% of the map. Repacking them and taking colour from the nearest surface removed the black patches on the legs.
+- **The source texture.** The high-poly face already differed from the drawing. The generator paints a new texture instead of using the picture, and a face that is 60–100 px tall comes out wrong. Projecting the front and back drawings onto the mesh brought the face back.
+- **Triangle count.** With that clean texture, the face still broke at 14,500 triangles. There the limit was the mesh.
+
+![From the top: the input drawing, the generator's texture, the drawing projected, reduced to 44,000 triangles, reduced to 14,500. The second row's face is already off; the bottom row breaks even with the good texture](/blog/voxel-roguelike-character-parts/sd-texture-projected.png)
+
+So the reduction now protects the face: about 3,800 of 18,000 triangles stay there, and the eyes and mouth survive. Reducing with the original UVs kept stops at 44,000 but gives the cleanest face, and padding each island by 16 px beforehand removes most of the dots that reduction left.
+
+![Top: 44,000 triangles. Middle: 18,000 with the face protected. Bottom: 20,000. The face reads in all three; the ears are rough on the reduced ones](/blog/voxel-roguelike-character-parts/sd-lowpoly-face.png)
+
+What did not work: the 12,000 target was not reached, a sash the drawings never see stays dark, and an upscaled face crop did not project any sharper. The weakest link is still the first one: getting an SD sheet of the designed character at the asked proportions takes more than a prompt.
+
 ## History
 
 - 2026-12-05, morning — five ways of getting separate parts measured. Body and hair worked; clothes were open.
 - 2026-12-05, afternoon — garment layers lifted from the concept, meshed, coloured from the layer picture, and given bones.
+- 2026-12-05, evening — switched to making the SD character whole, without parts. Found three causes of the broken texture and fixed them with projection and a protected face.
