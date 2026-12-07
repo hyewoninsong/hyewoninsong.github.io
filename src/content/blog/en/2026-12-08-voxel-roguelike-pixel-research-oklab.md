@@ -3,7 +3,7 @@ title: "We checked our pixel-art view against the research on rendering 3D as pi
 date: 2026-12-08T02:13:39+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
-summary: "Most of what papers and shipped games agree on was already in our pixel view. Three things were not; each went into a blind comparison. Measuring colour distance in Oklab and a slightly more vivid palette stayed. A dithered sky did not."
+summary: "Most of what papers and shipped games agree on was already in our pixel view. Three things were not; each went into a blind comparison. Measuring colour distance in Oklab and a slightly more vivid palette stayed. Dither, on the sky and on the ground, did not."
 ---
 
 A trap's frame is pink again in the pixel-art view. In the normal view it is hot pink; cut into art pixels it had been washing out to the floor's pale lavender, and nobody looking only at the pixel view could know that was wrong. The fix was one thing: how the distance between two colours is measured.
@@ -48,6 +48,12 @@ A picked palette is a set of means, duller than colours chosen by hand, so the s
 ![Sky bands meeting in an ordered dither](/blog/voxel-roguelike-pixel-research-oklab/sky-dither.png)
 
 A 4×4 ordered dither where the sky's bands meet is plain to see up close. At play size the judge could not tell the two apart. A tie does not go in.
+
+The same dither went onto the ground: the edges of the floor's light and worn patches, the path, and the cliff's two values. Two art pixels wide, it tied for the same reason as the sky. Twice as wide, it lost: "dithered speckle on the floor ... weakens the checker grid".
+
+![The ground's tone edges in a wide dither: speckle across floor and cliff](/blog/voxel-roguelike-pixel-research-oklab/ground-dither.png)
+
+Wide enough to see, it is clutter; narrow enough to be clean, it is invisible. On the floor of a grid game there was nothing in between.
 
 Not tried: a smoothly scrolling snapped camera (our rooms do not scroll), and letting all 25 screen pixels of an art pixel vote (nearly three times the cost of the heaviest pass on a phone).
 
