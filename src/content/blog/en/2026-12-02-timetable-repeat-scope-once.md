@@ -1,6 +1,6 @@
 ---
 title: "We asked 'this event, following, or all?' three times — now once, when you select"
-date: 2026-12-02T03:46:34+09:00
+date: 2026-12-07T10:50:13+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "design"]
 summary: "Recurring calendar events asked for the edit scope on select, on save and on delete. The answers could contradict each other, and the live preview could differ from what got saved. The scope is now chosen once, on the grid, and everything else follows it."
@@ -51,3 +51,22 @@ A three-day-old rule reset the selection to the default scope after a note-only 
 ## Where it stands
 
 A long press selects with the default scope, the whole series, because the gesture doubles as a drag. Trash in that state removes the series. It is visible and undoable, and it is the spot to watch. Verified on iPhone only so far.
+
+## 2026-12-07 — Unlocking asks the same question
+
+One entry point was missed. With the week view locked, tapping a repeating event only shows its details; unlocking then selects it. That path never asked for a scope. It selected the whole series the moment the lock opened, so outlines appeared on several days after a tap on one block.
+
+Unlocking now waits for the grid's zoom to finish and shows the same scope menu next to the block. Nothing is selected until you choose; tapping outside leaves an unlocked grid with no selection.
+
+![Locked week view with a repeating event tapped; the info pill and the lock sit at the bottom](/blog/2026-12-02-timetable-repeat-scope-once/unlock-locked-tap.png)
+
+![Right after unlocking: the three-row scope menu next to the tapped block](/blog/2026-12-02-timetable-repeat-scope-once/unlock-scope-menu.png)
+
+An occurrence moved to another day gets its two-row menu, as it does on a tap. One-off events still select directly.
+
+The cause: when the tap learned to ask first, the unlock path stayed on the older rule. Two routes to the same result, one updated. The timing needed care too. Unlocking zooms the grid from 30-minute to 5-minute rows, so a menu shown immediately lands where the block used to be.
+
+## History
+
+- 2026-12-02 — Scope is chosen once, at selection.
+- 2026-12-07 — Unlocking with a repeating event tapped shows the scope menu.
