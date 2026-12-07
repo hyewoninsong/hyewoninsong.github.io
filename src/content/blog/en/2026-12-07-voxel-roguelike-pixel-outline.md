@@ -3,7 +3,7 @@ title: "Black outlines in the pixel-art view: the same lines that lost before wo
 date: 2026-12-07T23:07:21+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
-summary: "Units and props in the pixel-art view now get a one-pixel black outline. Deciding the line per art pixel, instead of drawing it and cutting it, is what won. Of five ideas read from reference screenshots, one survived."
+summary: "Units and props in the pixel-art view now get a one-pixel black outline. Deciding the line per art pixel, instead of drawing it and cutting it, is what won. Of five ideas read from reference screenshots, two stayed."
 ---
 
 In the pixel-art view every unit, pillar, rock and door is now closed by a black line one art pixel wide. In a phone recording the hero had no line at all and white pillars melted into the white floor.
@@ -32,13 +32,13 @@ Without the last rule (top) the blue of the sword turned into line. With it (bot
 
 Pebbles and petals are written as ground. At first every pebble got a ring.
 
-## Of five ideas from reference screenshots, one stayed
+## Of five ideas from reference screenshots, two stayed
 
 Reading how a well-made top-down pixel-art game uses lines: black only on characters, props lined in a deep shade of their own colour, inner lines in a shade of the paint, little or no line on things lying on the floor, a light row on the top edge of blocks. Each went in alone and was compared blind against the current view.
 
 | Tried | Result | The judge's reason |
 |---|---|---|
-| Inner lines in a deep shade of the paint | 2 losses, 1 tie | The lines shout louder than the shapes; toned down, "you wouldn't notice in play" |
+| A deep shade of the paint where colours meet | 2 losses, 2 ties, kept | The losses came from the palette, not the lines (below). Fixed: "hard to tell apart at play size, a little less busy up close" |
 | Props lined in their own deep shade | lost | Reads as several inks; units separate less from the floor |
 | A light row on block tops | removed before judging | The terrain shader already draws that band |
 | No line round slabs lying on the floor | won | Black frames round trap plates drew the eye before the units did |
@@ -51,7 +51,7 @@ Props in their own shade (bottom). To the author the units stood out more; the j
 
 ![White pillars on an island. Black lines on top, dark grey lines below; the floor edge is black in both](/blog/voxel-roguelike-pixel-outline/props.png)
 
-The one that stayed: a trap plate lying flat is a mark on the ground, not a thing.
+The one that won outright: a trap plate lying flat is a mark on the ground, not a thing.
 
 ![A room with trap plates. On top each pink plate has a heavy black frame. Below there is only the pink border and the characters carry the darkest line](/blog/voxel-roguelike-pixel-outline/traps.png)
 
@@ -61,8 +61,20 @@ The second loss was not about lines. The judge called the pictures "nearly ident
 
 Each room gets 48 colours. Five new dark line shades meant five more merges of the closest pair, and the closest pair left was the traps' pink and a scarf's red. Picking the palette from frames where every line is still black, and tinting afterwards, lets the shades fall on darks the room already has. That version tied.
 
+## Black outside, a deep shade where colours meet
+
+The tie went back in. In sharper reference shots only a character's outer line is the darkest thing; inside, a tunic is lined in dark green and hair in dark brown. So the rule splits: ink for outlines and overlapping parts, a deep shade of the darker paint where two paints meet inside one thing.
+
+The palette problem is solved by giving the shades room of their own. The room's 48 colours are picked from frames where every line is black; then the pixels that were black and are now a colour are collected and up to eight line shades are picked from them. A shade can no longer push out a colour of the room.
+
+All ink on top, split below: the black bar across the face is brown now.
+
+![Close-up of a bandit and a pot. On top every inner boundary is black. Below, the line under the headband, the beard and the collar are dark brown and only the outer line is black](/blog/voxel-roguelike-pixel-outline/deep.png)
+
+The blind pair tied again: indistinguishable at play size, a little less busy up close. Not worse, and the intended direction, so it stays.
+
 It also shows why the reference does not carry over as is. Its characters are 24–32 pixels tall on hand-picked tiles; a tree differs in hue from the grass and a soft line is enough. Ours are about 20, and a white marble pillar stands on a white marble floor. The black line is what separates them.
 
 ## Where it stands
 
-One ink, everywhere. Characters with many small parts are still busy inside: more boundaries than pixels, which is a job for the models. The pass now reads fifty texels per screen pixel instead of ten in this view, and frame time on a phone has not been measured yet.
+Black ink outside, deep shades inside. Characters with many small parts are still busy inside: more boundaries than pixels, which is a job for the models. The pass now reads fifty texels per screen pixel instead of ten in this view, and frame time on a phone has not been measured yet.
