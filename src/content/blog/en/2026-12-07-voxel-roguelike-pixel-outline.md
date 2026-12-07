@@ -1,9 +1,9 @@
 ---
 title: "Black outlines in the pixel-art view: the same lines that lost before won this time"
-date: 2026-12-07T23:07:21+09:00
+date: 2026-12-07T23:56:43+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
-summary: "Units and props in the pixel-art view now get a one-pixel black outline. Deciding the line per art pixel, instead of drawing it and cutting it, is what won. Of five ideas read from reference screenshots, two stayed."
+summary: "Units and props in the pixel-art view now get a one-pixel black outline. Deciding the line per art pixel, instead of drawing it and cutting it, is what won. Of five ideas read from reference screenshots, two stayed; of three more from sharper shots, only the shadows."
 ---
 
 In the pixel-art view every unit, pillar, rock and door is now closed by a black line one art pixel wide. In a phone recording the hero had no line at all and white pillars melted into the white floor.
@@ -74,6 +74,38 @@ All ink on top, split below: the black bar across the face is brown now.
 The blind pair tied again: indistinguishable at play size, a little less busy up close. Not worse, and the intended direction, so it stays.
 
 It also shows why the reference does not carry over as is. Its characters are 24–32 pixels tall on hand-picked tiles; a tree differs in hue from the grass and a soft line is enough. Ours are about 20, and a white marble pillar stands on a white marble floor. The black line is what separates them.
+
+## Sharper references gave three more ideas, and the shadows stayed
+
+Enlarging sharper shots of the same game showed three more differences.
+
+| Read from the reference | Result here |
+|---|---|
+| A cast shadow is one hard-edged shape in one tone, the floor's colour at about half | tie, kept |
+| The outer line is a very deep shade of the thing's own colour, not one black | lost |
+| The top edge of a prop, just inside the outline, is a tone lighter | removed on sight |
+
+**Shadows.** Ours had a soft edge, which becomes a ragged band of in-between tone once cut into art pixels, and were barely darker than the floor because the ambient light is strong. In the pixel view the edge is now hard and the shadowed floor is 45% of the lit floor. Subtracting sunlight below zero with one number turned shadows on white marble navy, since what remains is the ambient colour; the amount is now worked out per channel from the room's ambient and sun colours so the hue stays.
+
+Before on top, after below.
+
+![Close-up of a goddess and the hero. On top the shadows are faint with in-between tones at the edge; below they are one deeper, hard-edged tone](/blog/voxel-roguelike-pixel-outline/shadow.png)
+
+The blind pair tied: no difference found at play size. Up close it is one clean shape and nothing got worse, so it stays.
+
+**Outer lines in the thing's own hue.** Every outer line took the hue of what it surrounds at one fixed darkness. A first build that simply multiplied the colour left pale things with pale lines.
+
+One ink on top, own hue below.
+
+![The same scene. On top every outline is black; below the teal body has a dark teal line, the red scarf a maroon one, brown hair a dark brown one](/blog/voxel-roguelike-pixel-outline/outer.png)
+
+It lost: "an even one-pixel line with fewer stray dark dots" for the ink, "heavier, more broken dark clusters" for the tinted one. Outer line, inner line and overlap line became three different darks inside a 20-pixel figure. Back to black.
+
+**A light top edge.** One row under the outline, a tone lighter. The lighter tone has no palette entry and lands on an unrelated one: the top of a cactus turned pink.
+
+![Close-up of a cactus on a rock. In the lower picture its top row has turned pink](/blog/voxel-roguelike-pixel-outline/toplight.png)
+
+All three turned on the same thing: a new tone first has to land somewhere in the palette, and a figure has no pixels to hold it. The floor does.
 
 ## Where it stands
 
