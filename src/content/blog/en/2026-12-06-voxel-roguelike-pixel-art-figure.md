@@ -87,7 +87,7 @@ Converting the cast was dropped, but the problem stayed. In the pixel view a cel
 All 45 figures are stacked on one body base, so one line of proportions was changed: back to about 2 heads, thicker arms, hands and feet at full size. Two rules were added.
 
 - **A part under two art pixels is thickened.** The builder raises every tube and ball below a minimum radius to it.
-- **An eye is one black rectangle.** It took three builds. An iris and a shine blurred inside a pixel. A round black dot came out as one or two pixels of no fixed shape, lying over with the eye's tilt. The last build draws the face texture for the pixel grid: an upright rectangle, tall because the camera looks down on the face, so it lands two or three pixels high. A closed eye is a flat bar. No white, lashes, brows, nose, mouth or blush: under one pixel, a detail is a stray dot.
+- **An eye is one black rectangle.** It took three builds. An iris and a shine blurred inside a pixel. A round black dot came out as one or two pixels of no fixed shape, lying over with the eye's tilt. An upright rectangle still wavered between one and two columns, so the eye is now drawn in art pixels. The face picture is laid on the head as the game camera sees it and a figure already stands on the pixel grid, so the length of one art pixel on the picture can be computed: the eye is one wide, two out from the middle of the face. Half a pixel off put every eye across two columns. A turned or tilted head is still one off. A closed eye is a bar three wide. No white, lashes, brows, nose, mouth or blush: under one pixel, a detail is a stray dot.
 
 ![The same nine figures: 2.7 heads above, 2 heads with black block eyes below](/blog/voxel-roguelike-pixel-art-figure/forms-cast.png)
 
