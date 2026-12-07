@@ -32,6 +32,8 @@ The target was five screenshots of a well-made top-down pixel game. Each round a
 | Weighting hue over lightness when picking colours | The two tones of the checker merge and the grid disappears |
 | Art pixels of 4 screen pixels in place of 5 | No gain a judge could name |
 
+(The two outline rows went back in later, built differently, and won: the line is decided per art pixel instead of drawn and cut. See the [next post](/en/blog/2026-12-07-voxel-roguelike-pixel-outline/).)
+
 Left is before; right is the hero in round ten with all of these in. To the author the right one looked "more like pixel art".
 
 ![The hero at twice the size. Left: clean areas of teal cloak and skin. Right: dark red pixels mixed into the face and hair](/blog/voxel-roguelike-pixel-view-blind-pair/unit.png)
