@@ -87,9 +87,9 @@ Converting the cast was dropped, but the problem stayed. In the pixel view a cel
 All 45 figures are stacked on one body base, so one line of proportions was changed: back to about 2 heads, thicker arms, hands and feet at full size. Two rules were added.
 
 - **A part under two art pixels is thickened.** The builder raises every tube and ball below a minimum radius to it.
-- **An eye is one black dot**, two or three art pixels tall. A first build kept an iris colour and a shine; those blurred inside a pixel too. No white, lashes, brows, nose, mouth or blush: under one pixel, a detail is a stray dot.
+- **An eye is one black rectangle.** It took three builds. An iris and a shine blurred inside a pixel. A round black dot came out as one or two pixels of no fixed shape, lying over with the eye's tilt. The last build draws the face texture for the pixel grid: an upright rectangle, tall because the camera looks down on the face, so it lands two or three pixels high. A closed eye is a flat bar. No white, lashes, brows, nose, mouth or blush: under one pixel, a detail is a stray dot.
 
-![The same nine figures: 2.7 heads above, 2 heads with black dot eyes below](/blog/voxel-roguelike-pixel-art-figure/forms-cast.png)
+![The same nine figures: 2.7 heads above, 2 heads with black block eyes below](/blog/voxel-roguelike-pixel-art-figure/forms-cast.png)
 
 Four small mobs outside the base were enlarged 1.25–1.3 times. Most scenery was already made of large shapes; the bamboo was not. Twenty leaves under a pixel wide rendered as a green tangle, so it was rebuilt from three thick canes and five leaf clumps.
 
