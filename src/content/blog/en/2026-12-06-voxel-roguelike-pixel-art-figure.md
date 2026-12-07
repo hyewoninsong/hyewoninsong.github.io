@@ -58,4 +58,4 @@ At native resolution and at two-times pixels the face is clear. At three times t
 
 ![The same character in the game, enlarged: native, two-times pixels, three-times pixels. The eyes blur at three times](/blog/voxel-roguelike-pixel-art-figure/three-modes.png)
 
-Limbs are still thin, motion has only been checked as still poses, and the soft floor and shadows do not read as pixel art. The pixel view is a development option; without it the game is unchanged.
+Limbs are still thin, motion has only been checked as still poses, and the soft floor and shadows do not read as pixel art. When this was written the pixel view was a development option. It is now a view the player switches on and off; the [next post](/en/blog/2026-12-07-voxel-roguelike-pixel-view-blind-pair/) covers how it was tuned.
