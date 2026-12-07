@@ -1,6 +1,6 @@
 ---
 title: "The pixels were changing, not moving — idle motion in whole art pixels, on one beat"
-date: 2026-12-07T21:02:54+09:00
+date: 2026-12-07T21:20:33+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "In our 3D-to-pixel-art view, an idle character did not look like it was moving; edge pixels just flickered. We tried five fixes one at a time and measured each frame by frame. Four stayed, one came out."
@@ -60,3 +60,22 @@ Once motion is whole pixels there is no near-tie flicker left to hold; the hold 
 ## Where it stands
 
 Idle now reads as pixel animation. Moves and attacks still travel smoothly before landing on the grid. And none of this is visible in a still: to fix motion, extract the frames and count.
+
+## 2026-12-07 — Checked on the hero only, and neighbours were a frame apart
+
+The numbers above came from the hero and two enemies in one room. There are 68 models; 15 have no hip bone (slimes, frogs, bats) and six enemies fly. Lined up in the pixel view and read frame by frame, they showed three things.
+
+- Every unit kept its own beat clock, and half of them started 0.4 s ahead. Two clocks with the same period and a different start do not roll over on the same frame, so neighbours changed one frame apart. The room now counts the beat once, and characters and trees read the same number.
+- An enemy standing since the room was built held its rest pose until its first beat. The first drawing is now posed the moment it starts to idle.
+- Models without hips squashed over a fixed height whatever their size. Now it is 15% to 45% of the model's height.
+
+All 17 now have exactly two drawings and change on the same frames. Low creatures give at the bottom; flyers bob as a whole.
+
+![Slimes, an octopus, a snake and four flying gods in a row, moving one pixel on the same beat](/blog/voxel-roguelike-pixel-idle-motion/mobs.gif)
+
+None of this shows on one character. A beat that is off only shows where two stand side by side.
+
+## History
+
+- 2026-12-07 — Idle motion in whole art pixels on one beat. Hysteresis taken back.
+- 2026-12-07 — Every enemy checked in a row. One beat clock for the room; the squash of models without hips fitted to their height.
