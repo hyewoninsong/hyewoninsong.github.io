@@ -1,6 +1,6 @@
 ---
 title: "Drawing a rough 3D character as pixel art — the smeared texture was not the generator's fault"
-date: 2026-12-06T12:34:31+09:00
+date: 2026-12-07T16:05:53+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A chibi character generated from drawings looks rough up close. We tried hiding that by drawing the whole screen in coarse pixels, ran a simplified two-head figure from concept to game, and found the smeared texture came from our own colour cleanup, not from the generated mesh."
@@ -54,8 +54,33 @@ One separate render of the intermediate result would have caught this. We looked
 
 ## Where it stands
 
-At native resolution and at two-times pixels the face is clear. At three times the eyes blur, probably because the downscaled copies of the texture mix the small islands; that is not confirmed.
+At native resolution and at two-times pixels the face is clear. When this was first written the eyes blurred at three times. The cause was the blended read of the downscaled texture copies, fixed in the 7 December section below.
 
 ![The same character in the game, enlarged: native, two-times pixels, three-times pixels. The eyes blur at three times](/blog/voxel-roguelike-pixel-art-figure/three-modes.png)
 
 Limbs are still thin, motion has only been checked as still poses, and the soft floor and shadows do not read as pixel art. When this was written the pixel view was a development option. It is now a view the player switches on and off; the [next post](/en/blog/2026-12-07-voxel-roguelike-pixel-view-blind-pair/) covers how it was tuned.
+
+## 2026-12-07 — The blur came from shrinking, not from enlarging
+
+The first suspect was smooth texture filtering, the setting that makes enlarged pixel art look foggy. Right idea, wrong direction. The texture is 1024 pixels and the figure is 130 pixels tall on screen, so the texture is always read shrunk. The engine then blends two pre-shrunk copies (mipmaps), and thin lines and pupils average into the colours around them.
+
+![Top row: normal view. Bottom row: three-times pixel view. Left to right: the original blended read, the texture shrunk to 512 and read one texel at a time, one texel from the mipmap that fits the screen. The left column has soft eyes and fringe lines; the middle one has dark specks in the hair](/blog/voxel-roguelike-pixel-art-figure/texel-read.png)
+
+Three fixes were compared.
+
+- **One texel from the full texture.** Lines are sharp, but each screen pixel picks one of eight texels by chance, and dark specks appear in the hair in the pixel view.
+- **Shrinking the texture ahead of time.** 512 still speckled, 128 lost the eyes, and the right size changes with the zoom.
+- **One texel from the mipmap that fits.** The engine still picks the level; it just does not blend. A bias of -1 takes one level finer. Lines hold and nothing speckles in both views. This is what shipped.
+
+The bias was picked from -0.5, -1 and -1.5 side by side; -1.5 speckles again. Only still frames and mid-walk frames were checked. If it shimmers in motion, -0.5 is the fallback.
+
+## Converting the whole cast this way was dropped
+
+With the texture sharp, the next idea was to replace all 43 existing characters with generated ones. A trial of three said no. One reached the game, with its weapon fused into the body. One came out twisted 45 degrees with skin colour on its helmet, because the front drawing was slightly off a straight pose. One, wearing a wide hat, ran out of memory twice. Each takes 14 minutes to generate, plus hand work to pick drawings and place bones.
+
+Making one figure with care and stamping out 43 are different jobs. The existing cast stays on bodies assembled from separate clothes and props.
+
+## History
+
+- 2026-12-06 — Tried the pixel view and took a two-head figure made for it from drawing to game.
+- 2026-12-07 — Found and fixed the blur of a texture drawn small; dropped the conversion of the whole cast after three figures.
