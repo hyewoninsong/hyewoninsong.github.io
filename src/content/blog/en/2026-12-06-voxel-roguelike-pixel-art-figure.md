@@ -1,6 +1,6 @@
 ---
 title: "Drawing a rough 3D character as pixel art — the smeared texture was not the generator's fault"
-date: 2026-12-07T16:05:53+09:00
+date: 2026-12-08T00:13:48+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A chibi character generated from drawings looks rough up close. We tried hiding that by drawing the whole screen in coarse pixels, ran a simplified two-head figure from concept to game, and found the smeared texture came from our own colour cleanup, not from the generated mesh."
@@ -80,7 +80,35 @@ With the texture sharp, the next idea was to replace all 43 existing characters 
 
 Making one figure with care and stamping out 43 are different jobs. The existing cast stays on bodies assembled from separate clothes and props.
 
+## 2026-12-08 — The assembled cast was reshaped around one art pixel
+
+Converting the cast was dropped, but the problem stayed. In the pixel view a cell is about 15 art pixels wide and a figure 14. At 2.7 heads, a head was 9 pixels and an eye less than one. Lashes, nose, mouth and blush came out as stray dots; staffs and bows as broken lines.
+
+All 45 figures are stacked on one body base, so one line of proportions was changed: back to about 2 heads, thicker arms, hands and feet at full size. Two rules were added.
+
+- **A part under two art pixels is thickened.** The builder raises every tube and ball below a minimum radius to it.
+- **An eye is one dark shape.** 1.25 times larger, the iris colour low in it, one shine. No lashes, brows, nose, mouth or blush: under one pixel, a detail is a stray dot.
+
+![The same nine figures: 2.7 heads above, 2 heads with bold eyes below. Below, both eyes read as dark shapes on every face](/blog/voxel-roguelike-pixel-art-figure/forms-cast.png)
+
+Four small mobs outside the base were enlarged 1.25–1.3 times. Most scenery was already made of large shapes; the bamboo was not. Twenty leaves under a pixel wide rendered as a green tangle, so it was rebuilt from three thick canes and five leaf clumps.
+
+![Bamboo with twenty leaves above, rebuilt from thick canes and leaf clumps below](/blog/voxel-roguelike-pixel-art-figure/forms-bamboo.png)
+
+![Before and after in a room: below, the bandit's eyes and headband read](/blog/voxel-roguelike-pixel-art-figure/forms-room.png)
+
+### Larger faces turned a trap's pink red
+
+A room uses 48 colours, picked by merging the closest ones. Larger faces took entries for skin and eyes, and the trap border's pink was merged into a helmet crest's red. More colours brought it back only from 56 up, and few colours is the point of the view. Instead the merge distance now counts hue: pink and red are close by channel but differ in hue, and the term is zero between greys, so the two tones of a checker floor keep their distance. The pink is back at 48.
+
+### How it was judged
+
+Five rooms, before and after, shown as a blind pair to a judge who did not know what changed. The new side won on "broad, clean silhouettes with legible faces and weapons". What the loser did better: hair and face separate less on the mage now.
+
+The cost: 2.7 heads had been chosen days earlier to look less like a baby, and the smooth view shares the models. The pixel view is the default, so it won; going back is the same one line. Heads are close to a cell wide, so hair tips of neighbours can touch, and dark specks inside some hair are still unexplained.
+
 ## History
 
 - 2026-12-06 — Tried the pixel view and took a two-head figure made for it from drawing to game.
 - 2026-12-07 — Found and fixed the blur of a texture drawn small; dropped the conversion of the whole cast after three figures.
+- 2026-12-08 — Reshaped the 45 assembled figures to 2 heads with bold eyes; enlarged small mobs and rebuilt the bamboo from large shapes.
