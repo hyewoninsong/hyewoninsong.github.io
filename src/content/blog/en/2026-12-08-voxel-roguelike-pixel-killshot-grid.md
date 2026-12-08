@@ -6,7 +6,7 @@ tags: ["devlog", "godot", "design"]
 summary: "During the 0.3 s the camera holds on a kill, we put the camera and the units back on the art-pixel grid. Frame counts were the same with it on or off. It did not ship."
 ---
 
-A killing blow swings the camera in and holds it for 0.3 s. The pixel-art view's grid snap is switched off for that shot, so we switched it back on for the hold. The numbers did not move.
+A killing blow swung the camera in and held it for 0.3 s. The pixel-art view's grid snap was switched off for that shot, so we switched it back on for the hold. The numbers did not move.
 
 ## Why it was off, and why we tried
 
@@ -32,3 +32,7 @@ The snap is for things that stand still. The hold is the least still moment of t
 The real gap is elsewhere: attack, hit and death clips still play smoothly in the pixel view. They would need to be held in a few pictures, as the effects now are, and that is animation work, not camera work.
 
 We did not put it to a blind judge; there is nothing to choose between. The code is out and the numbers are in the decision record.
+
+## 2026-12-08 — Afterwards
+
+The shot itself was removed the same day: from the swinging camera the characters read as boards. See [Our characters turned into boards in the kill shot](/en/blog/2026-12-08-voxel-roguelike-kill-shot-removed/).
