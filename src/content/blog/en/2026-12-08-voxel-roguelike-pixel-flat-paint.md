@@ -49,7 +49,7 @@ Going from 5 screen pixels per art pixel to 4 had lost before, and half size was
 
 One complaint came straight away: an eye seemed drawn out to the edge of the face. Eyes are near-black, and so is the outline of a side lock or fringe. Where they touch on the eye's rows they read as one stroke. It was there at 5 pixels too; smaller eyes made it obvious. When reviewing the size change we had checked that both eyes were present, not what was touching them.
 
-The eye stamp now also paints one art pixel of face colour either side of each eye, so an eye is always a block with face on both sides. Before on top, after below.
+The eye stamp now also paints face colour beside each eye: one art pixel towards the nose, two towards the edge of the face, because figures stand slightly turned and one pixel left the lock line sitting right next to the far eye. An eye is always a block with face on both sides. Before on top, after below.
 
 ![Two faces of the same character. On top a dark dot clings to the left eye making an L; below both eyes are the same block](/blog/voxel-roguelike-pixel-flat-paint/eye-beside-line.png)
 
