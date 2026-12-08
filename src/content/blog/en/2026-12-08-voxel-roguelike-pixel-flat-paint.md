@@ -45,6 +45,14 @@ Going from 5 screen pixels per art pixel to 4 had lost before, and half size was
 
 ![Top: 5 screen pixels per art pixel. Bottom: 4. Crown, sash and hands read as separate parts below](/blog/voxel-roguelike-pixel-flat-paint/pixel-5-and-4.png)
 
+## At 4 pixels, an eye looked stretched sideways
+
+One complaint came straight away: an eye seemed drawn out to the edge of the face. Eyes are near-black, and so is the outline of a side lock or fringe. Where they touch on the eye's rows they read as one stroke. It was there at 5 pixels too; smaller eyes made it obvious. When reviewing the size change we had checked that both eyes were present, not what was touching them.
+
+The eye stamp now also paints one art pixel of face colour either side of each eye, so an eye is always a block with face on both sides. Before on top, after below.
+
+![Two faces of the same character. On top a dark dot clings to the left eye making an L; below both eyes are the same block](/blog/voxel-roguelike-pixel-flat-paint/eye-beside-line.png)
+
 ## Where it stands
 
 Legs still compress by a pixel and arms still change pose on the beat, by design. The pink frame of one trap tile currently comes out red because of the palette. Creature mobs and props like shields have not been through the colour pass, and the 4-pixel view has not been checked on a phone yet.
