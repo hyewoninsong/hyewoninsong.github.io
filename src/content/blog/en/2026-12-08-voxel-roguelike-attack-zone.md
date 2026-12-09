@@ -1,6 +1,6 @@
 ---
 title: "Attack warnings are one zone that starts under the attacker, not a square per cell"
-date: 2026-12-09T12:14:39+09:00
+date: 2026-12-09T18:18:14+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "The red floor warnings were messy, their frames were uneven, and nothing said whose attack they announced. Now one line goes round every cell an enemy will hit and round the enemy's own cell. The uneven frames came from a 1.4-pixel border; a see-through fill failed in two places and became a hatch."
@@ -67,14 +67,33 @@ A projected decal was the first idea, since it follows the ground by itself. But
 
 - **The face mark was hidden.** The terrain mesh rounds cliff tops outwards by up to about 0.14. Moving the mark 0.25 along the camera's view takes it out of the rim without moving it on screen.
 - **Lines over the gap came out black.** The outline pass inks a ground pixel whose neighbour is sky. A one-pixel line with sky on both sides is all edge.
-- **Turning off depth let the sky cover it.** The sky is drawn after opaque geometry, wherever depth is empty. The gap part is now marked as a prop instead, which the outline pass rings in deep red and leaves red inside.
+- **Turning off depth let the sky cover it.** The sky is drawn after opaque geometry, wherever depth is empty. The gap part is now marked as a prop instead, which the outline pass rings in deep red and leaves red inside. (That ring later made the gap line read three times as thick, so it got an ink id of its own: a mark in the air, with no ring and no depth line.)
 - **Chevrons broke at the fold.** The flatter face pattern first had its own 6-pixel period and met neither floor (left). It now keeps the floor's 4-pixel period, starts where the floor above ends, and advances a whole number of periods so it meets the floor below too (right).
 
 ![Close-up of pink chevrons on a step face. Left: they do not line up with the floor above or below. Right: the arms run from the upper floor down the face into the lower floor](/blog/voxel-roguelike-attack-zone/fold-chevron.png)
 
-Still open: a step along x is seen edge-on by this camera, so it gets no face, and a sideways attack that changes level shows one break.
+Left for later at the time: a step along x, which this camera sees edge-on. See the next section.
+
+## 2026-12-09 — Sideways steps are joined too
+
+Both fixes above were made for the two rooms in the report. So we checked every terrain mix at once with a dev scene that puts them side by side: steps towards and away from the camera, pillars of heights 1-2-3-2-1 and 1-3-1-3-1, a high cliff, pits, water, lava, a tree in the lane, a pull lane up a step, and an L-shaped step. We shot it in both views.
+
+Most of it held up. A step away from the camera hides the lower part, so the zone reads as passing behind it. Water and lava carry the hatch on their surface. The one that failed was the case left open above: a lane across pillars of different heights. Each cell sat at its own height, and the front line ended on the low floor and started again on top, so the zone looked like a row of boxes. Before on the left, now on the right.
+
+![Smooth view. Left: a separate red box on each pillar, not joined to the floor lane. Right: a vertical line runs down each pillar's front corner to meet the floor lane, so the outline steps like a stair](/blog/voxel-roguelike-attack-zone/side-step.png)
+
+The side face is still invisible, but the higher cell's front face is not. Where the zone ends in front of the higher cell, its line now runs down that face on the side of the lower cell, one art pixel in from the corner, with a one-pixel foot that meets the lower line. It is pushed 0.25 along the view like a step face. Where the zone continues forward there is no edge, so nothing is drawn.
+
+The smooth view was right at once. The pixel view showed nothing, only the pillar's black outline (left).
+
+![Pixel-view close-up. Left: only the black pillar outline at the front corners. Right: a one-pixel red line joins the floor lane to the frame on top](/blog/voxel-roguelike-attack-zone/joint-ink.png)
+
+Same mechanism as the black gap line. The outline pass inks a ground pixel when its neighbour is much deeper. Pillar corners are rounded, so the pixel next to a line one pixel inside the corner samples the floor far behind, and the line becomes the edge. With the palette off it showed up as deep red. With the palette on, it merged into the black outline. Giving the line the same "mark in the air" ink fixed it (right).
+
+What we keep from this is the check, not just the fix. Two reported rooms do not cover a third terrain. Any change to the zones now gets this sheet in both views, with the pixel palette on and off. One thing still bothers us: on lava, the red hatch nearly disappears into the orange. That is a question about the warning colour and gets its own pass.
 
 ## History
 
 - 2026-12-08 — one zone per attacker instead of a square per cell
 - 2026-12-09 — zones run down steps and cross gaps at the landing height
+- 2026-12-09 — sideways steps joined down the higher cell's face; every terrain mix checked on one sheet
