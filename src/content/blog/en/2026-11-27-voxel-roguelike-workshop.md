@@ -1,6 +1,6 @@
 ---
 title: "Players draw their own monsters, and mark where they hit, cell by cell"
-date: 2026-11-27T04:14:26+09:00
+date: 2026-12-09T22:15:56+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A workshop where the player makes maps, creatures and floor tiles. Patterns are built from fixed steps plus cell shapes drawn on a grid, not scripts, so the rule that every hit is announced a turn early holds for anything a player makes."
@@ -46,4 +46,90 @@ Maps point at creatures and tiles by id. The id is made from the name at the fir
 
 ## Where it stands
 
-Checked on the desktop with scripted clicks; drawing with a finger on a phone is untested. No sharing, no animation frames, no per-tile timing offset yet.
+Checked on the desktop with scripted clicks; drawing with a finger on a phone is untested. No sharing and no per-tile timing offset yet. (A second drawing frame arrived in December; see below.)
+
+## 2026-12-09 — Fifteen places where hand-building a creature got stuck
+
+Since then the Creature Maker gained a **figure**: a body of blocks that walks and swings, next to the 16x16 drawing. Building one by hand kept stalling in the same places. Blocks went on one at a time, you could not tell where one would land, and the inside could not be reached without carving the front away. We listed fifteen of those and fixed each in its own change.
+
+### See it before it lands, place many at once
+
+A ghost block shows where Add will put the next block: on hover with a mouse, under the finger while it is down. A 3x loupe sits above-left of the finger, and a tap is committed on release, so the aim can be corrected first.
+
+![Corner view, finger down with Add: the target and its mirrored twin are outlined, and the loupe magnifies the area around the finger](/blog/voxel-roguelike-workshop/aim-loupe.png)
+
+**Pull** drags a face out n blocks. **Box** fills a dragged rectangle. Carve can go several layers deep.
+
+![Pull on a hair block, dragged out four blocks](/blog/voxel-roguelike-workshop/pull-ghost.png)
+
+### Reaching the inside and the back
+
+**Cut** hides the n layers nearest the viewer; every tool works on the slice it shows.
+
+![Cut 5 of 12: the front of the face is lifted away and the inside of the head is ringed in blue](/blog/voxel-roguelike-workshop/depth-cut.png)
+
+The preview turns and tilts when dragged, and a tap on it turns the board to the side the camera faces.
+
+![The preview turned to the back while the board still shows the front](/blog/voxel-roguelike-workshop/orbit-preview.png)
+
+### Editing without redrawing
+
+**Select** grabs a dragged rectangle through the full depth; selections move, copy, flip, and one half can be copied onto the other. Lifting the head one step detached it, and the loose-block bar appeared: **Find** turns the board to it, **Join** builds the shortest bridge, **Remove** deletes only what floats.
+
+![The head selected, tinted cyan, 190 blocks](/blog/voxel-roguelike-workshop/select-head.png)
+
+![After moving the head up: the neck is broken and the loose-block bar offers Find, Join and Remove](/blog/voxel-roguelike-workshop/select-moved-up.png)
+
+![Two stray blocks ringed in red, with the same bar](/blog/voxel-roguelike-workshop/loose-bar.png)
+
+### Which bone carries which block
+
+New blocks inherit the bone of the block they grow from, so a sword pulled out of the hips stayed still while the arm swung. **Auto parts** gives each bone a capsule and re-hangs blocks on the nearest one. The first version turned the sword tip, which reached head height, into head, so the blade would swing with the arm and the tip bob with the head. Now only blocks inside a capsule are decided by distance, and each piece sticking out (sword, wing, tail, horn) goes whole to the bone it touches most.
+
+![Show parts: two swords grown from the hips share the body's grey](/blog/voxel-roguelike-workshop/sword-on-hips.png)
+
+![After Auto parts: each sword, tip included, is on its arm](/blog/voxel-roguelike-workshop/sword-auto-parts.png)
+
+### Colour and shade
+
+Lighter and Darker move Oklab lightness in even 0.07 steps and keep the hue; a colour wheel picks anything else, and the figure's own colours sit in one row. **Auto shade** lightens tops one step, darkens sides and back one step and undersides two, and leaves the front, where eyes and belts are painted. It always works from each block's base colour, so pressing it twice changes nothing.
+
+![The colour picker: wheel, hex field, a large Done button](/blog/voxel-roguelike-workshop/colour-picker.png)
+
+![A monk after Auto shade; the status line says hand-painted faces were replaced and Undo brings them back](/blog/voxel-roguelike-workshop/auto-shade.png)
+
+### Not starting from nothing
+
+Eleven built-in **stamps** (horns, cat ears, wings, sword, staff, hat, crown, tail, halo, shield), selections saved as your own stamps, your own creatures in Start from, and Duplicate in the workshop list.
+
+![The plain figure with curved horns and small wings stamped on](/blog/voxel-roguelike-workshop/stamps-horns-wings.png)
+
+### Bodies other than a person
+
+Every figure used to ride one humanoid rig. There are now four bodies: Person, Beast, Flyer, Blob. The Beast reuses the arm bones as front legs and the leg bones as hind legs; saved blocks store bone numbers, so existing numbers keep their meaning and only a tail bone was appended. A Flyer's arms are wings; a Blob is hips and head and hops.
+
+![The three new bodies side by side: a beast with its tail up, a bird with spread wings, a green blob](/blog/voxel-roguelike-workshop/bodies-model-sheet.png)
+
+![Flyer body chosen: the bird dives in its attack; a note says to turn on Flies to keep it in the air](/blog/voxel-roguelike-workshop/flyer-body.png)
+
+### Drawings, and guarding against mistakes
+
+Drawings got a symmetric pen, line, box, outline and a second idle frame. **Game size** shows the creature at the game's zoom between the hero and a skeleton. Whole-figure actions ask first (unless nothing changed), Redo exists, Undo goes back 100 steps, and switching between drawing and figure keeps the other in the file.
+
+![Game size: a small slime between the hero and a skeleton](/blog/voxel-roguelike-workshop/game-size.png)
+
+![Drawing tools with the symmetric switch; the preview slime wears an orange band on its second frame](/blog/voxel-roguelike-workshop/drawing-tools.png)
+
+![The Start over confirmation](/blog/voxel-roguelike-workshop/confirm-dialog.png)
+
+### What lost, what is left
+
+- **Auto shade respecting hand-painted sides**: it would no longer give the same result twice. It overwrites, says so, and Undo brings them back.
+- **Adding into hidden layers under a Cut**: changes you cannot see were more confusing than a tool that does nothing there.
+
+Finger use is checked only through dev-flag screenshots and tests; a real phone is next. The new bodies have one attack each, and the 13-block depth makes the beast's tail stand up rather than trail.
+
+## History
+
+- 2026-11-27: the workshop (map, creature and tile makers).
+- 2026-12-09: fifteen figure-editing tools: aim, pull, cut, select, auto parts, colour, shade, stamps, new bodies.
