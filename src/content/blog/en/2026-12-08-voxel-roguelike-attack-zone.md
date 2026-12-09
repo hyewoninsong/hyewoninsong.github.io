@@ -1,0 +1,124 @@
+---
+title: "Attack warnings are one zone that starts under the attacker, not a square per cell"
+date: 2026-12-09T20:47:39+09:00
+app: "voxel-roguelike"
+tags: ["devlog", "godot", "design"]
+summary: "The red floor warnings were messy, their frames were uneven, and nothing said whose attack they announced. Now one line goes round every cell an enemy will hit and round the enemy's own cell. The uneven frames came from a 1.4-pixel border; a see-through fill failed in two places and became a hatch."
+---
+
+The cells you will be hit on next turn are now one shape per enemy. A spear thrust is a single bar that starts under the enemy holding the spear. Before, every cell had its own red frame with a dark middle, and a tester called the result "a game of dodging indicators".
+
+## Three squares became one bar
+
+Before: Athena, on the left, is about to thrust three cells to the right. The hero hides the middle one. Nothing ties the squares to her, and the top of each frame is thicker than its bottom.
+
+![Pixel-art marble floor. A red square with a dark middle on each side of the hero; the top border is thicker than the bottom](/blog/voxel-roguelike-attack-zone/before.png)
+
+The same turn now.
+
+![The same scene. One red line runs from Athena's cell across three cells to the right; the three cells are filled with a light diagonal hatch and the floor shows through](/blog/voxel-roguelike-attack-zone/after.png)
+
+- **One zone per enemy.** One line goes round all the cells it will hit, joined where they touch.
+- **The line also takes in the attacker's cell**, with no fill there. A thrust reads as coming out from under the one who thrusts.
+- **Hit cells get a light diagonal hatch.** The dark middle read as a pit, and it was the loudest thing on screen.
+
+With two enemies announcing at once: the lower zone is lightning that Zeus, top centre, called onto the hero's cell. A zone that lands far away does not touch its caster, so the caster stands in a ring of the same red.
+
+![Athena's bar starts under her; the lightning zone below is a separate shape, and Zeus at the top stands in a red ring](/blog/voxel-roguelike-attack-zone/two-attackers.png)
+
+## We did not announce less
+
+The game has no "wait" input, so an attack that is not announced is simply a lost heart. The information stayed; the drawing got quieter. A corrected frame per cell would have fixed the thickness but not the scatter. A dotted line from a far caster to its zone would have put more ink on the floor, which was the complaint.
+
+## The frames were uneven because they were 1.4 pixels wide
+
+A frame was 0.09 of a cell. A cell is 16 art pixels across, so that is 1.4 pixels, and 1.1 along the depth axis because the camera looks down at 50 degrees. The pixel-art view cuts a full-size render into blocks and lets each block vote for its colour, so a 1.4-pixel stripe comes out as one row or two depending on where it falls.
+
+The fix: sizes in whole art pixels (margin 1, line 1; a pixel along depth is 1 / sin(50°) longer on the ground) and edges snapped to the grid in screen space. The camera already moves a whole art pixel at a time, so a snapped mark stays snapped.
+
+## A see-through fill failed twice
+
+- **The outline pass paints over it.** It copies the screen before anything transparent is drawn, then redraws the whole frame.
+- **The colour is not in the palette.** The room's 48 colours are picked from a frame with no warnings on it; marble tinted red maps back to marble.
+
+So the fill is a hatch in the line's own red, one art pixel in four. It also looked broken at first: the dev flag used for screenshots runs at 13 art pixels per cell, the player's view at 16, and a 16-pixel pattern on a 13-pixel grid is moiré. Check in the player's configuration.
+
+## What is left
+
+The dash landing marks still use the old nested squares. And the real answer to "too many indicators" is on the enemies, not the floor: a pose that announces the attack would let the floor say less.
+
+## 2026-12-09 — Zones now run down steps and cross gaps as a line
+
+The one-piece zone was only one piece on flat ground. Every cell was drawn flat at the top of its column, which broke in two places.
+
+**Steps.** Athena's thrust reaches a cell one level down. Nothing was drawn on the face of the step between, so the frame stopped at the edge and started again lower. Now a zone that steps down towards the camera runs down the face with its line and hatch. Before on the left, now on the right.
+
+![Pixel-art Phalanx Stair. Left: the step face between the upper hatch and the lower notch is empty. Right: the red side lines and hatch run down the face into the notch](/blog/voxel-roguelike-attack-zone/step-face.png)
+
+On the face the pattern is drawn flatter, so it reads as a wall and not as more floor: each row moves one or two pixels sideways (1.5 on average) instead of the floor's one. The pink chevrons of a pull or a gust follow the same rule.
+
+**Gaps.** Medusa's gaze crosses the empty cells between the piers. An empty column has height 0, so that part of the zone lay at the bottom of the gap, a hatched floor floating halfway down the piers. Now a gap is drawn at the height of the floor the attack lands on beyond it, as the line alone: nobody can stand there, so there is nothing to fill. An attack that drops to a lower floor runs down the cliff first, then crosses.
+
+![Top, before: a dark blue hatched slab floats low between the piers. Bottom, now: a red outline crosses between the pier tops at Medusa's height](/blog/voxel-roguelike-attack-zone/gap-line.png)
+
+A projected decal was the first idea, since it follows the ground by itself. But it is a texture, not geometry on the pixel grid, and it cannot write the ink channel the outline pass reads. The ground only changes between turns and the marks are rebuilt every turn, so geometry that follows steps and gaps was enough.
+
+### Four things that got in the way
+
+- **The face mark was hidden.** The terrain mesh rounds cliff tops outwards by up to about 0.14. Moving the mark 0.25 along the camera's view takes it out of the rim without moving it on screen.
+- **Lines over the gap came out black.** The outline pass inks a ground pixel whose neighbour is sky. A one-pixel line with sky on both sides is all edge.
+- **Turning off depth let the sky cover it.** The sky is drawn after opaque geometry, wherever depth is empty. The gap part is now marked as a prop instead, which the outline pass rings in deep red and leaves red inside. (That ring later made the gap line read three times as thick, so it got an ink id of its own: a mark in the air, with no ring and no depth line.)
+- **Chevrons broke at the fold.** The flatter face pattern first had its own 6-pixel period and met neither floor (left). It now keeps the floor's 4-pixel period, starts where the floor above ends, and advances a whole number of periods so it meets the floor below too (right).
+
+![Close-up of pink chevrons on a step face. Left: they do not line up with the floor above or below. Right: the arms run from the upper floor down the face into the lower floor](/blog/voxel-roguelike-attack-zone/fold-chevron.png)
+
+Left for later at the time: a step along x, which this camera sees edge-on. See the next section.
+
+## 2026-12-09 — Sideways steps are joined too
+
+Both fixes above were made for the two rooms in the report. So we checked every terrain mix at once with a dev scene that puts them side by side: steps towards and away from the camera, pillars of heights 1-2-3-2-1 and 1-3-1-3-1, a high cliff, pits, water, lava, a tree in the lane, a pull lane up a step, and an L-shaped step. We shot it in both views.
+
+Most of it held up. A step away from the camera hides the lower part, so the zone reads as passing behind it. Water and lava carry the hatch on their surface. The one that failed was the case left open above: a lane across pillars of different heights. Each cell sat at its own height, and the front line ended on the low floor and started again on top, so the zone looked like a row of boxes. Before on the left, now on the right.
+
+![Smooth view. Left: a separate red box on each pillar, not joined to the floor lane. Right: a vertical line runs down each pillar's front corner to meet the floor lane, so the outline steps like a stair](/blog/voxel-roguelike-attack-zone/side-step.png)
+
+The side face is still invisible, but the higher cell's front face is not. Where the zone ends in front of the higher cell, its line ran down that face on the side of the lower cell, one art pixel in from the corner, with a one-pixel foot that met the lower line, pushed 0.25 along the view like a step face. Where the zone continues forward there is no edge, so nothing is drawn. (Both where this line sits and the missing back joint changed in the next section.)
+
+The smooth view was right at once. The pixel view showed nothing, only the pillar's black outline (left).
+
+![Pixel-view close-up. Left: only the black pillar outline at the front corners. Right: a one-pixel red line joins the floor lane to the frame on top](/blog/voxel-roguelike-attack-zone/joint-ink.png)
+
+Same mechanism as the black gap line. The outline pass inks a ground pixel when its neighbour is much deeper. Pillar corners are rounded, so the pixel next to a line one pixel inside the corner samples the floor far behind, and the line becomes the edge. With the palette off it showed up as deep red. With the palette on, it merged into the black outline. Giving the line the same "mark in the air" ink fixed it (right).
+
+What we keep from this is the check, not just the fix. Two reported rooms do not cover a third terrain. Any change to the zones now gets this sheet in both views, with the pixel palette on and off. One thing still bothers us: on lava, the red hatch nearly disappears into the orange. That is a question about the warning colour and gets its own pass.
+
+## 2026-12-09 — Area attacks keep their shape over the edge; joints moved beside the column
+
+A goddess at the left edge of a room announced an area attack, and the red zone stopped where the floor stopped. The cells past the edge were missing, so the shape of the attack did not read.
+
+### The cells were dropped by the rules, not the renderer
+
+Drawing a zone over empty air already worked. The problem came earlier: drawn strikes, slams, quakes and blasts pick their cells by dropping anything with no floor, since nobody can stand there. The warning reused that list. Now the cell picker has an "include air" flag that only the warning turns on. Hits and hit effects still land on floor only, and floor more than a step away or under a prop is still left out, because a player standing there is not hit.
+
+![Athena warns a three-cell thrust downward. Two cells are hatched floor; the third floats as a red outline over the notch in the board](/blog/voxel-roguelike-attack-zone/void-lance.png)
+
+### The terrain sheet now has rows computed by the game rules
+
+The sheet's zones were placed by hand, so they could not show this. New rows ask the game for the cells: slam, quake, thrust and blast over steps, a cliff, pits and the map edge. One case failed. A gap is drawn at the height of the farthest floor the attack reaches; a lane has one such floor, an area attack can have two at different heights. The tie went to whichever came first, and the pit's outline landed on the face of the high block. Now a gap with disagreeing farthest floors sits at the attacker's height.
+
+### Joints stand beside the higher column, front and back
+
+Looking at the sheet, the owner spotted two things: the uprights beside a sunken cell were cutting into the neighbouring blocks, and a raised block had nothing down its sides.
+
+![Before. The red uprights beside the sunken cell sit on the rounded corners of the neighbouring blocks, and the tall middle block has no uprights at all](/blog/voxel-roguelike-attack-zone/side-joint-before.png)
+
+![After. The sunken cell's sides rise straight to its neighbours' outlines with square corners, and the tall block's sides now join the lower cells' back lines](/blog/voxel-roguelike-attack-zone/side-joint-after.png)
+
+Block corners are rounded, so a line on the higher block's face near its corner sat on the curve. The upright now stands one art pixel into the lower cell, in the air beside the column; the higher line extends to it and the lower one is trimmed there, so the corner closes square. The back, left empty before on the theory that the higher cell hides it, gets the same joint: nothing was hidden there. On the exact cell edge the column's rim covered the line and won its pixel in the pixel view, so it sits one pixel off. In the pixel view the back joints still lose part of their length to the column's outline beside its top. They were absent before, so nothing got worse; it waits for a change to how the pixel view samples.
+
+## History
+
+- 2026-12-08 — one zone per attacker instead of a square per cell
+- 2026-12-09 — zones run down steps and cross gaps at the landing height
+- 2026-12-09 — sideways steps joined down the higher cell's face; every terrain mix checked on one sheet
+- 2026-12-09 — area attacks keep their shape over void; mixed-height gaps at the attacker's height; joints beside the column, front and back
