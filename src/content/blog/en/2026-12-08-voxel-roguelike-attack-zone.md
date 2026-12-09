@@ -1,6 +1,6 @@
 ---
 title: "Attack warnings are one zone that starts under the attacker, not a square per cell"
-date: 2026-12-09T18:18:14+09:00
+date: 2026-12-09T20:47:39+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "The red floor warnings were messy, their frames were uneven, and nothing said whose attack they announced. Now one line goes round every cell an enemy will hit and round the enemy's own cell. The uneven frames came from a 1.4-pixel border; a see-through fill failed in two places and became a hatch."
@@ -82,7 +82,7 @@ Most of it held up. A step away from the camera hides the lower part, so the zon
 
 ![Smooth view. Left: a separate red box on each pillar, not joined to the floor lane. Right: a vertical line runs down each pillar's front corner to meet the floor lane, so the outline steps like a stair](/blog/voxel-roguelike-attack-zone/side-step.png)
 
-The side face is still invisible, but the higher cell's front face is not. Where the zone ends in front of the higher cell, its line now runs down that face on the side of the lower cell, one art pixel in from the corner, with a one-pixel foot that meets the lower line. It is pushed 0.25 along the view like a step face. Where the zone continues forward there is no edge, so nothing is drawn.
+The side face is still invisible, but the higher cell's front face is not. Where the zone ends in front of the higher cell, its line ran down that face on the side of the lower cell, one art pixel in from the corner, with a one-pixel foot that met the lower line, pushed 0.25 along the view like a step face. Where the zone continues forward there is no edge, so nothing is drawn. (Both where this line sits and the missing back joint changed in the next section.)
 
 The smooth view was right at once. The pixel view showed nothing, only the pillar's black outline (left).
 
@@ -92,8 +92,33 @@ Same mechanism as the black gap line. The outline pass inks a ground pixel when 
 
 What we keep from this is the check, not just the fix. Two reported rooms do not cover a third terrain. Any change to the zones now gets this sheet in both views, with the pixel palette on and off. One thing still bothers us: on lava, the red hatch nearly disappears into the orange. That is a question about the warning colour and gets its own pass.
 
+## 2026-12-09 — Area attacks keep their shape over the edge; joints moved beside the column
+
+A goddess at the left edge of a room announced an area attack, and the red zone stopped where the floor stopped. The cells past the edge were missing, so the shape of the attack did not read.
+
+### The cells were dropped by the rules, not the renderer
+
+Drawing a zone over empty air already worked. The problem came earlier: drawn strikes, slams, quakes and blasts pick their cells by dropping anything with no floor, since nobody can stand there. The warning reused that list. Now the cell picker has an "include air" flag that only the warning turns on. Hits and hit effects still land on floor only, and floor more than a step away or under a prop is still left out, because a player standing there is not hit.
+
+![Athena warns a three-cell thrust downward. Two cells are hatched floor; the third floats as a red outline over the notch in the board](/blog/voxel-roguelike-attack-zone/void-lance.png)
+
+### The terrain sheet now has rows computed by the game rules
+
+The sheet's zones were placed by hand, so they could not show this. New rows ask the game for the cells: slam, quake, thrust and blast over steps, a cliff, pits and the map edge. One case failed. A gap is drawn at the height of the farthest floor the attack reaches; a lane has one such floor, an area attack can have two at different heights. The tie went to whichever came first, and the pit's outline landed on the face of the high block. Now a gap with disagreeing farthest floors sits at the attacker's height.
+
+### Joints stand beside the higher column, front and back
+
+Looking at the sheet, the owner spotted two things: the uprights beside a sunken cell were cutting into the neighbouring blocks, and a raised block had nothing down its sides.
+
+![Before. The red uprights beside the sunken cell sit on the rounded corners of the neighbouring blocks, and the tall middle block has no uprights at all](/blog/voxel-roguelike-attack-zone/side-joint-before.png)
+
+![After. The sunken cell's sides rise straight to its neighbours' outlines with square corners, and the tall block's sides now join the lower cells' back lines](/blog/voxel-roguelike-attack-zone/side-joint-after.png)
+
+Block corners are rounded, so a line on the higher block's face near its corner sat on the curve. The upright now stands one art pixel into the lower cell, in the air beside the column; the higher line extends to it and the lower one is trimmed there, so the corner closes square. The back, left empty before on the theory that the higher cell hides it, gets the same joint: nothing was hidden there. On the exact cell edge the column's rim covered the line and won its pixel in the pixel view, so it sits one pixel off. In the pixel view the back joints still lose part of their length to the column's outline beside its top. They were absent before, so nothing got worse; it waits for a change to how the pixel view samples.
+
 ## History
 
 - 2026-12-08 — one zone per attacker instead of a square per cell
 - 2026-12-09 — zones run down steps and cross gaps at the landing height
 - 2026-12-09 — sideways steps joined down the higher cell's face; every terrain mix checked on one sheet
+- 2026-12-09 — area attacks keep their shape over void; mixed-height gaps at the attacker's height; joints beside the column, front and back
