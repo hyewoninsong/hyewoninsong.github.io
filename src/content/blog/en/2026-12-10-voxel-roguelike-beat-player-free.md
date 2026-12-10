@@ -53,7 +53,7 @@ Once the hero no longer presses to the beat, the ring only said when the enemies
 
 ## Where it stands
 
-The beat is read from the enemies alone, so a room with one slow, `wait`-heavy enemy shows it less often. The balance simulation measures whole turns and can't see how much easier slow tempos got — that will be judged by playing.
+The beat is read from the enemies alone, so a room with one slow, `wait`-heavy enemy shows it less often. Balance was measured the same day with a beat-mode simulation: with a bot moving twice a beat, the old patterns barely took a heart, so the [rewards and the gods' patterns changed](/en/blog/2026-12-10-voxel-roguelike-beat-boons/).
 
 ## History
 
