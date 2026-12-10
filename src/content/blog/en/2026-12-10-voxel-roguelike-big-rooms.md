@@ -1,6 +1,6 @@
 ---
 title: "Rooms bigger than the screen, and a camera that follows"
-date: 2026-12-10T22:51:52+09:00
+date: 2026-12-10T23:31:56+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "Every room used to fit on one screen. Now the camera checks each axis separately and follows the hero only along the one that doesn't fit, and Pantheon Beat has one 21x15 room in every stage."
@@ -54,6 +54,27 @@ Gods under the top buttons, or past the edge of the screen, start moving before 
 
 An edge marker alone won't fix this. Next we'll rethink when a god starts to move at all.
 
+## 2026-12-10 — Getting hit from off screen: wake on sight of the screen, not on a line of sight
+
+No code yet; this is the plan. Right now no god is ever asleep. Every one moves from the first beat, so in a big room the off-screen ones are already on their way.
+
+| Option | Good | Bad |
+|---|---|---|
+| An edge marker | Simple | You still get hit; you just see it coming |
+| A real line of sight | Stealth play | Rooms have few walls, flyers ignore them, and a sight longer than the screen brings the problem back |
+| Wake inside the visible rectangle round the hero | "Only what you have seen moves" is the whole rule | Has to be fixed in cells, not read from the camera |
+
+We're going with the third:
+
+1. A god wakes when it enters a rectangle round the hero, sized in cells. That rectangle is the visible screen minus the strip under the HUD. Because it is counted in cells, the game rules never need the camera, and tests and bot runs work as before.
+2. Once awake, it stays awake. No pulling gods along and parking them again.
+3. Its first beat awake is a "!" and a turn to face you, never a hit.
+4. Maybe: a god that wakes also wakes nearby gods of its kind.
+5. Markers only for gods that are awake but off screen.
+
+Big rooms become fights against one group at a time. Small rooms don't change. Still open: beat mode only, or the turn-based campaigns too, and whether gods wake as a group from the start.
+
 ## History
 
 - 2026-12-10 — Follow camera for rooms bigger than the screen; one big room per stage in Pantheon Beat.
+- 2026-12-10 — Plan for off-screen hits: wake gods inside the visible rectangle, warn for a beat first.
