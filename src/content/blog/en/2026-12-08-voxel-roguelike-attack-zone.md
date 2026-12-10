@@ -1,6 +1,6 @@
 ---
 title: "Attack warnings are one zone that starts under the attacker, not a square per cell"
-date: 2026-12-09T20:47:39+09:00
+date: 2026-12-10T11:58:41+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "The red floor warnings were messy, their frames were uneven, and nothing said whose attack they announced. Now one line goes round every cell an enemy will hit and round the enemy's own cell. The uneven frames came from a 1.4-pixel border; a see-through fill failed in two places and became a hatch."
@@ -98,7 +98,7 @@ A goddess at the left edge of a room announced an area attack, and the red zone 
 
 ### The cells were dropped by the rules, not the renderer
 
-Drawing a zone over empty air already worked. The problem came earlier: drawn strikes, slams, quakes and blasts pick their cells by dropping anything with no floor, since nobody can stand there. The warning reused that list. Now the cell picker has an "include air" flag that only the warning turns on. Hits and hit effects still land on floor only, and floor more than a step away or under a prop is still left out, because a player standing there is not hit.
+Drawing a zone over empty air already worked. The problem came earlier: drawn strikes, slams, quakes and blasts pick their cells by dropping anything with no floor, since nobody can stand there. The warning reused that list. Now the cell picker has an "include air" flag that only the warning turns on. Hits and hit effects still land on floor only, and floor more than a step up or under a prop is still left out, because a player standing there is not hit. (Floor more than a step down was left out too; that was reversed a day later, see 2026-12-10 below.)
 
 ![Athena warns a three-cell thrust downward. Two cells are hatched floor; the third floats as a red outline over the notch in the board](/blog/voxel-roguelike-attack-zone/void-lance.png)
 
@@ -116,9 +116,29 @@ Looking at the sheet, the owner spotted two things: the uprights beside a sunken
 
 Block corners are rounded, so a line on the higher block's face near its corner sat on the curve. The upright now stands one art pixel into the lower cell, in the air beside the column; the higher line extends to it and the lower one is trimmed there, so the corner closes square. The back, left empty before on the theory that the higher cell hides it, gets the same joint: nothing was hidden there. On the exact cell edge the column's rim covered the line and won its pixel in the pixel view, so it sits one pixel off. In the pixel view the back joints still lose part of their length to the column's outline beside its top. They were absent before, so nothing got worse; it waits for a change to how the pixel view samples.
 
+## 2026-12-10 — Straight strikes cross low floor in the air; walls stay darker than tops
+
+One screenshot from the stair room showed two problems. An Athena on the upper ledge had a `!` over her and no zone anywhere, and the marble stair's top and front were the same cream, so floor and wall did not separate.
+
+**The zone dropped floor two levels down.** Athena's thrust hits floor within one level of her. An earlier section kept void cells in the zone but dropped floor more than a level away, calling it a false warning. From the ledge, that left only the first cell, or nothing at all. Those cells are now drawn the way void is: an outline with no hatch, floating at the height the thrust carries on at. It says how far the attack reaches and that standing underneath is safe. What gets hit has not changed.
+
+![Before. The zone stops at the sunken cell one level down; the floor two levels down is unmarked, and the cliff face is as light as the top](/blog/voxel-roguelike-attack-zone/stair-before.png)
+
+![After. Hatch down to the sunken cell, then a bare red outline over the low floor to the end of the reach. The cliff face is clearly darker than the top](/blog/voxel-roguelike-attack-zone/stair-after.png)
+
+**Straight, or following the ground.** A drawn attack shape can now be marked as following the ground. Straight is the default, so every existing enemy behaves as before. A ground-following attack hits floor at any height, and its zone lies on every step on the way down.
+
+![Two stair columns dropping two levels at a time. Left, straight: hatch on the first cell, then an outline at the upper height. Right, following the ground: hatch down every face and floor](/blog/voxel-roguelike-attack-zone/straight-vs-follow.png)
+
+The `!` in that screenshot was most likely announcing a step, not a strike: reproducing it gave a `!` with a chase as the next move, which has no zone. A `!` that means both "moves" and "hits" is a separate fix.
+
+**The wall tone went past 1.** Walls were multiplied by a height slope from 0.76 at the foot to 1.3 three levels up. Marble's side colour is about 84% of its top, so two levels up the wall landed at 94% of the top, and the sun lights both fully. The slope is now 0.6 to 0.9: still lighter towards the top, never reaching it.
+
+
 ## History
 
 - 2026-12-08 — one zone per attacker instead of a square per cell
 - 2026-12-09 — zones run down steps and cross gaps at the landing height
 - 2026-12-09 — sideways steps joined down the higher cell's face; every terrain mix checked on one sheet
 - 2026-12-09 — area attacks keep their shape over void; mixed-height gaps at the attacker's height; joints beside the column, front and back
+- 2026-12-10 — straight strikes drawn in the air over low floor, ground-following ones down the steps; wall tone kept below the top
