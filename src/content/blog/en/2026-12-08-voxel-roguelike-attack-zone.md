@@ -1,6 +1,6 @@
 ---
 title: "Attack warnings are one zone that starts under the attacker, not a square per cell"
-date: 2026-12-11T12:18:03+09:00
+date: 2026-12-11T14:24:21+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "The red floor warnings were messy, their frames were uneven, and nothing said whose attack they announced. Now one line goes round every cell an enemy will hit and round the enemy's own cell. The uneven frames came from a 1.4-pixel border; a see-through fill failed in two places and became a hatch."
@@ -185,6 +185,42 @@ Following only differs from straight where the ground changes by two levels insi
 
 The shapes were sized with the bot. Arrow rain started at six cells and cost a careful bot 0.38 hearts a room where it had cost none; at four cells it cost none over 16 plays. The jar started at the beggar's feet and cost 0.25 in a one-cell-wide corridor; leaving the first cell clear ("step in and it goes overhead") brought it to 0.12. Kali's flame running down her real arena has not been captured on screen yet; the picture above is the same rule on the test sheet.
 
+## 2026-12-11 — Overlapping zones are both drawn whole, and stray pieces reach their owner
+
+A room of three jar-rolling beggars showed the red marks broken in three places: a square under each beggar, detached squares two cells away, and one zone a cell short.
+
+![Before. Three beggars about to roll jars. Each has a bare square underfoot, and two ownerless squares float over the pit](/blog/voxel-roguelike-attack-zone/stair-broken.png)
+
+Two rules did it. The jar skips the cell in front of its thrower, and that cell was not in the zone. And a cell two enemies cover went to whichever was drawn first.
+
+**Each enemy's zone is its whole shape.** Where two overlap, both outlines run on and cross. The hatch sits on the screen's pixel grid, so two hatches on one cell look like one. Merging everything into one outline would be cleaner and would hide whose attack is whose; a cross-hatch for cells hit twice is one more symbol when the crossing outlines already say it.
+
+**A shape can list cells it only passes over.** They are in the zone, line only, never hit. The jar's zone now starts under the beggar: one bare cell, then two hatched.
+
+![Test sheet. Left: two jars, each starting at the thrower with one bare cell and two hatched; the one thrown off a cliff lands its hatch on the floor below. Right: two spears that cross, each keeping its outline end to end](/blog/voxel-roguelike-attack-zone/jar-and-crossing.png)
+
+![After. The same room: each beggar's zone is a three-cell strip from his feet, and the right-hand one is full length where it crosses another](/blog/voxel-roguelike-attack-zone/stair-whole.png)
+
+**Cells that touch only at a corner are joined.** The outline merged cells sharing an edge; diagonal neighbours were closed squares two pixels apart. Now the two margin pixels between their lines are drawn. A crescent and a ring that start two cells out got pass-over cells, so they hang off their owner too.
+
+![Before. The diagonal cross is nine loose squares, the crescent is three pieces, and the ring's owner is an island in the middle](/blog/voxel-roguelike-attack-zone/corners-apart.png)
+
+![After. The diagonal squares link corner to corner back to the owner; the crescent hangs off its owner by one bare cell; the ring is one square hatched on its rim](/blog/voxel-roguelike-attack-zone/corners-joined.png)
+
+Not everything is joined. If something travels along the floor from the attacker, the zone reaches the attacker. What falls from the sky (arrow rain, lightning) and landing cells of a jump stay detached: a line where nothing passes would be a false warning.
+
+**When two zones at different heights cross, the lower line breaks.** Zones over a pit float at their attacker's height, so two beggars a level apart drew the same cell at two screen positions. That is correct, and it read as a drawing error. Now the lower zone's line is left out where the higher one passes over it, one pixel clear each side, like the under strand in a drawing of a knot. No new colour.
+
+![Before. A spear three levels up and one a level up cross over a pit; every line is continuous, so they look like one flat grid](/blog/voxel-roguelike-attack-zone/cross-flat.png)
+
+![After. The lower spear's two lines break either side of the higher one's, which now reads as passing above](/blog/voxel-roguelike-attack-zone/cross-under.png)
+
+The first version compared lines cell by cell and cut nothing. A line d higher appears d / tan(50°) further up the screen, more than a cell for two levels, so the lines that cross on screen belong to different cells. Matching by screen position fixed it.
+
+![After, in the room. The lower beggar's top line stops beside the higher beggar's strip](/blog/voxel-roguelike-attack-zone/stair-under.png)
+
+In that room it is subtler than on the sheet, because the two strips run side by side over one cell and there is only one break.
+
 ## History
 
 - 2026-12-08 — one zone per attacker instead of a square per cell
@@ -193,3 +229,4 @@ The shapes were sized with the bot. Arrow rain started at six cells and cost a c
 - 2026-12-09 — area attacks keep their shape over void; mixed-height gaps at the attacker's height; joints beside the column, front and back
 - 2026-12-10 — straight strikes drawn in the air over low floor, ground-following ones down the steps; wall tone kept below the top
 - 2026-12-11 — cells with props or high walls stay in the shape as bare outlines; zone parts on step faces in a darker red; three ground-following skills (arrow rain, rolling jar, black flame)
+- 2026-12-11 — overlapping zones both drawn whole; pass-over cells and corner joins so a zone reaches its owner; the lower line breaks where zones at different heights cross
