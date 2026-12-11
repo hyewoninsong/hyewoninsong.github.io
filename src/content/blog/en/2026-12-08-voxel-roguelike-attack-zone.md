@@ -1,6 +1,6 @@
 ---
 title: "Attack warnings are one zone that starts under the attacker, not a square per cell"
-date: 2026-12-10T11:58:41+09:00
+date: 2026-12-11T12:18:03+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "The red floor warnings were messy, their frames were uneven, and nothing said whose attack they announced. Now one line goes round every cell an enemy will hit and round the enemy's own cell. The uneven frames came from a 1.4-pixel border; a see-through fill failed in two places and became a hatch."
@@ -98,7 +98,7 @@ A goddess at the left edge of a room announced an area attack, and the red zone 
 
 ### The cells were dropped by the rules, not the renderer
 
-Drawing a zone over empty air already worked. The problem came earlier: drawn strikes, slams, quakes and blasts pick their cells by dropping anything with no floor, since nobody can stand there. The warning reused that list. Now the cell picker has an "include air" flag that only the warning turns on. Hits and hit effects still land on floor only, and floor more than a step up or under a prop is still left out, because a player standing there is not hit. (Floor more than a step down was left out too; that was reversed a day later, see 2026-12-10 below.)
+Drawing a zone over empty air already worked. The problem came earlier: drawn strikes, slams, quakes and blasts pick their cells by dropping anything with no floor, since nobody can stand there. The warning reused that list. Now the cell picker has an "include air" flag that only the warning turns on. Hits and hit effects still land on floor only, and floor more than a step up or under a prop was left out at this point, because a player standing there is not hit. (Floor more than a step down was left out too and came back a day later; high floor and prop cells came back on 2026-12-11 as bare outlines. See below.)
 
 ![Athena warns a three-cell thrust downward. Two cells are hatched floor; the third floats as a red outline over the notch in the board](/blog/voxel-roguelike-attack-zone/void-lance.png)
 
@@ -126,7 +126,7 @@ One screenshot from the stair room showed two problems. An Athena on the upper l
 
 ![After. Hatch down to the sunken cell, then a bare red outline over the low floor to the end of the reach. The cliff face is clearly darker than the top](/blog/voxel-roguelike-attack-zone/stair-after.png)
 
-**Straight, or following the ground.** A drawn attack shape can now be marked as following the ground. Straight is the default, so every existing enemy behaves as before. A ground-following attack hits floor at any height, and its zone lies on every step on the way down.
+**Straight, or following the ground.** A drawn attack shape can now be marked as following the ground. Straight is the default, so every enemy that existed then behaves as before (the first enemies to use it arrived on 2026-12-11). A ground-following attack hits floor at any height, and its zone lies on every step on the way down.
 
 ![Two stair columns dropping two levels at a time. Left, straight: hatch on the first cell, then an outline at the upper height. Right, following the ground: hatch down every face and floor](/blog/voxel-roguelike-attack-zone/straight-vs-follow.png)
 
@@ -135,6 +135,56 @@ The `!` in that screenshot was most likely announcing a step, not a strike: repr
 **The wall tone went past 1.** Walls were multiplied by a height slope from 0.76 at the foot to 1.3 three levels up. Marble's side colour is about 84% of its top, so two levels up the wall landed at 94% of the top, and the sun lights both fully. The slope is now 0.6 to 0.9: still lighter towards the top, never reaching it.
 
 
+## 2026-12-11 — Blocked cells stay in the shape, and three enemies got ground-following skills
+
+The same attack drew a different outline in every room. Cells with a tree, a rock or a high wall were cut out of the zone, on purpose: nothing is hit there. So players had to learn an enemy's pattern from a shape with holes in it.
+
+![Before. The slam ring has lost its rock and wall cells; the quake checkerboard has gaps where the tree and pillars stand](/blog/voxel-roguelike-attack-zone/obstacle-holes-ring.png)
+
+![Before. The spear through a tree is cut into two pieces; the blast in front of a wall has a notch at the rock](/blog/voxel-roguelike-attack-zone/obstacle-holes-lane.png)
+
+**Hatch means "you are hit here"; the line means "the shape reaches here".** No new symbol. A cell the attack covers and does not hit keeps its outline and loses its hatch, the way void and low floor already did.
+
+- A cell with a prop: a bare outline on that floor.
+- A cell more than a step up: a bare outline at the attack's own height, hidden by the wall.
+- A cell more than a step down, or void: a bare outline in the air. Slams, quakes and blasts now do what spears did.
+
+![After. The slam ring closes around the tree and the rock; where the wall stands the hatch stops at its foot. Quake squares under the tree and rock are bare outlines](/blog/voxel-roguelike-attack-zone/obstacle-whole-ring.png)
+
+![After. The spear's side lines run past the tree unbroken, and continue at the same width either side of the pillar. The rock's cell in the blast is outline only](/blog/voxel-roguelike-attack-zone/obstacle-whole-lane.png)
+
+Beams, shots, tongues and gusts are unchanged. Behind cover you really are safe from those, and where the lane stops is what the player reads.
+
+**The first try put the line on top of the wall.** It followed what zones do on steps. A wall top sits a wall's height up the screen, so a 3x3 blast looked a cell taller, and in the pixel view the red line down a narrow pillar landed on the pillar's black outline and vanished into it. Keeping unreachable cells at the attack's height and letting the terrain cover them fixed both.
+
+![First try. The spear's line climbs onto the pillar top, and the blast outline wraps the wall top behind it, stretching the square](/blog/voxel-roguelike-attack-zone/obstacle-on-wall.png)
+
+**Zone parts on a step face are a darker red.** A zone running down two or three steps read as one long floor, because the hatch on the faces was the floor's red. Upright parts are now drawn at 68% of the colour, one flat tone, and the three darker colours are registered as guide colours so every room's palette keeps them.
+
+![Before. Hatch on the step faces is the same bright red as on the tops](/blog/voxel-roguelike-attack-zone/face-flat-red.png)
+
+![After. Only the parts on the faces are dark red, so tops and faces alternate](/blog/voxel-roguelike-attack-zone/face-shaded.png)
+
+**Three skills now follow the ground.** The rule: what falls or flows follows the ground; what is thrust or swung stays straight.
+
+| Who | Skill | Where |
+|---|---|---|
+| Artemis | Arrow rain: three cells wide two cells ahead, plus one behind the middle | Pantheon (turn-based), Pantheon Beat |
+| Beggar | Rolling jar: skips the cell in front, covers the next two | Murim (turn-based) |
+| Kali | Black flame: three tongues, three cells out | Boss Rush |
+
+![Two balconies. Left, straight: the T outline floats at balcony height with no hatch. Right, following the ground: the same T is hatched on the floor below](/blog/voxel-roguelike-attack-zone/rain-straight-vs-follow.png)
+
+![Left: the jar's two cells on the floor under a three-level cliff. Right: flame starting on a two-tier dais, running down each step and fanning out on the floor, dark red on the step faces](/blog/voxel-roguelike-attack-zone/jar-and-flame.png)
+
+![Huntress Balconies. Two Artemises show "!" with a T-shaped zone two cells ahead of each; cells past the board edge are outline only](/blog/voxel-roguelike-attack-zone/arrow-rain-room.png)
+
+Following only differs from straight where the ground changes by two levels inside the shape, so the skills went to enemies that live on such ground, and Kali's Boss Rush arena got a second tier.
+
+![Boss Rush, the Burning Ghat. The dais now has two tiers and Kali stands on top](/blog/voxel-roguelike-attack-zone/ghat-two-tiers.png)
+
+The shapes were sized with the bot. Arrow rain started at six cells and cost a careful bot 0.38 hearts a room where it had cost none; at four cells it cost none over 16 plays. The jar started at the beggar's feet and cost 0.25 in a one-cell-wide corridor; leaving the first cell clear ("step in and it goes overhead") brought it to 0.12. Kali's flame running down her real arena has not been captured on screen yet; the picture above is the same rule on the test sheet.
+
 ## History
 
 - 2026-12-08 — one zone per attacker instead of a square per cell
@@ -142,3 +192,4 @@ The `!` in that screenshot was most likely announcing a step, not a strike: repr
 - 2026-12-09 — sideways steps joined down the higher cell's face; every terrain mix checked on one sheet
 - 2026-12-09 — area attacks keep their shape over void; mixed-height gaps at the attacker's height; joints beside the column, front and back
 - 2026-12-10 — straight strikes drawn in the air over low floor, ground-following ones down the steps; wall tone kept below the top
+- 2026-12-11 — cells with props or high walls stay in the shape as bare outlines; zone parts on step faces in a darker red; three ground-following skills (arrow rain, rolling jar, black flame)
