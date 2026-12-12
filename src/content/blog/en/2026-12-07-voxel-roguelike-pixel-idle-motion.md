@@ -1,6 +1,6 @@
 ---
 title: "The pixels were changing, not moving — idle motion in whole art pixels, on one beat"
-date: 2026-12-07T21:26:04+09:00
+date: 2026-12-12T01:09:33+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "In our 3D-to-pixel-art view, an idle character did not look like it was moving; edge pixels just flickered. We tried five fixes one at a time and measured each frame by frame. Four stayed, one came out."
@@ -59,7 +59,7 @@ Once motion is whole pixels there is no near-tie flicker left to hold; the hold 
 
 ## Where it stands
 
-Idle now reads as pixel animation. Moves and attacks still travel smoothly before landing on the grid. And none of this is visible in a still: to fix motion, extract the frames and count.
+Idle now reads as pixel animation. When this was first written, moves and attacks still travelled smoothly before landing on the grid; now they are held pictures too (see 2026-12-12 below). And none of this is visible in a still: to fix motion, extract the frames and count.
 
 ## 2026-12-07 — Checked on the hero only, and neighbours were a frame apart
 
@@ -80,7 +80,53 @@ All 17 now have exactly two drawings and change on the same frames. Below: each 
 
 None of this shows on one character. A beat that is off only shows where two stand side by side, and only when you count pictures and frames of change per unit. A total hides a one-frame offset.
 
+## 2026-12-12 — The walk was too smooth; then the whole room went on one clock, drawn only when it ticks
+
+From a phone recording: "the hero's move is too smooth to look like pixel art." We had held the idle and left everything that moves alone. Cut a step out of the recording and every frame is a slightly different picture.
+
+![Eight consecutive frames of one step from the phone recording. The body tilts and the scarf and legs change on every frame](/blog/voxel-roguelike-pixel-idle-motion/phone-walk.png)
+
+A 3D model that leans a little each frame, cut into art pixels again, is re-drawn rather than moved. We wrote a script that counts, on a recording, how many new pictures appear a second and how long each is held. On the phone: 47 a second while moving, 92% shown for a single frame. A hand-drawn step has three or four.
+
+### Three fixes
+
+First, clips (walk, attack, hit) at 12 pictures a second, the effects' rate, and the way between cells in three held places. Half as many pictures, but half of them still lasted one frame.
+
+Slowing every clock to 4 a second showed why: changes came in pairs. The second frame of each pair changed only the shadow's rim and the outline (bottom row below; pink is changed).
+
+![Two rows of three. Top: the whole figure changed. Bottom, the next frame: only the shadow rim and a few outline pixels](/blog/voxel-roguelike-pixel-idle-motion/two-frame-lag.png)
+
+The snap to the art-pixel grid ran in `frame_pre_draw`; the figure moved that frame, its shadow and outline passes the next. We snap where the position is set, and replaced per-unit timers with one room clock, so pose and place change on the same frame.
+
+Six consecutive frames, four rows: before, clips held, one clock, final. The top row changes every frame; the bottom holds one picture for five.
+
+![Four rows of six consecutive frames of the hero; lower rows repeat the same picture across more frames](/blog/voxel-roguelike-pixel-idle-motion/held-strip.png)
+
+### Everything else on the same clock
+
+Effects, shots, hit flashes, deaths, traps, water, the marks over heads and the screen shake each kept their own time: over the whole room, 25 pictures a second, 44% one-frame. Now one clock (12 a second) drives them all. World tweens are paused at the end of each frame and stepped together on the tick (`Tween.custom_step`); frame cycles and shader time read the same clock. The HUD stays smooth.
+
+Some still slipped through: enemy turns create tweens inside timer callbacks, after every `_process`, so they advance once before anything can pause them. Instead of chasing each one, the pixel view now draws the world only when the clock ticks (and on the frame of a press, so input still answers at once).
+
+![Effects demo, before and after: on the right the lightning and bats hold, then change together](/blog/voxel-roguelike-pixel-idle-motion/effects-before-after.gif)
+
+![The walk, before and after](/blog/voxel-roguelike-pixel-idle-motion/walk-before-after.gif)
+
+| 60 fps recording | new pictures / s | frames held | one-frame pictures |
+|---|---|---|---|
+| move, start | 55 | 1 | 98% |
+| move, clips held | 24 | 1 | 51% |
+| move, one clock + snap | 17 | 4 | 32% |
+| move, final (whole room) | 14 | 5 | 19% (presses) |
+| effects, before | 15.5 | 3.5 | 23% |
+| effects, after | 9.8 | 5 | 0% |
+
+The first three rows count a box round the hero, the rest the whole room. Switch the view off and everything is drawn every frame, smooth as before. Drawing the world 12 times a second instead of 60 also eases the GPU. Still open: the camera pans on ticks too, fine in today's small rooms.
+
+Neither a still nor one character shows any of this; record, and count the whole room. And gating *when the world is drawn* leaves no gaps that holding tweens one by one does.
+
 ## History
 
 - 2026-12-07 — Idle motion in whole art pixels on one beat. Hysteresis taken back.
 - 2026-12-07 — Every enemy checked in a row. One beat clock for the room; the squash of models without hips fitted to their height.
+- 2026-12-12 — Moves and attacks held at 12 a second, the one-frame snap lag fixed, then every animation on one room clock with the world drawn only when it ticks.
