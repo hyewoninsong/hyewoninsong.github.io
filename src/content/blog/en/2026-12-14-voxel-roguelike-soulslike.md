@@ -1,6 +1,6 @@
 ---
 title: "A Soulslike duel: the enemy's beat cut in three, every attack on its own rhythm"
-date: 2026-12-15T01:06:10+09:00
+date: 2026-12-15T01:26:38+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A new mode played to the beat: one duel in which the enemy's turn is cut into thirds and each of the boss's thirteen attacks is a little score written in those thirds. The first version lasted 22 seconds against the test bot, so the boss learned to deflect, and the parry input changed twice before it felt like pressing on the beat."
@@ -74,7 +74,16 @@ The motion lasts as long as the time left to the beat, so after a cut that waite
 
 Tests hold the timing. Whether the size is enough for a hand at full tempo is still something to find by playing.
 
+### The floor warning fills up with it
+
+With only the boss moving, the eye is split between the body and a floor that stands still. Now each marked attack fills as one shape: pale red spreads from the middle of the whole of it, deepens, and covers all its cells on the beat. A ring fills from its inner edge outwards. The red and yellow lines and hatch stay.
+
+![A ripple called: the inner ring, landing next tick, is filling as one band; the ring beyond it has just started, pale](/blog/voxel-roguelike-soulslike/warning-fills.png)
+
+It fills over the last three ticks and reads the beat clock every frame, so it pauses with the game and keeps time at any tempo. A see-through red was the first try and drew nothing: the pixel-art view skips see-through faces on the ground. The fill is opaque and its colour does the deepening. A version in between grew a square in each cell, which read as nine warnings instead of one; now one rectangle grows over the whole attack and each cell paints the part of itself inside it.
+
 ## History
 
 - 2026-12-14: the Soulslike mode, attacks as rows of ticks, deflect and posture, the attack button as parry
 - 2026-12-15: a big wind-up on the tick before each hit, ending on the beat
+- 2026-12-15: the floor warning fills up towards the tick its hit lands on
