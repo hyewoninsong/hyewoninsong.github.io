@@ -1,6 +1,6 @@
 ---
 title: "A Soulslike duel: the enemy's beat cut in three, every attack on its own rhythm"
-date: 2026-12-14T23:20:00+09:00
+date: 2026-12-15T01:06:10+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A new mode played to the beat: one duel in which the enemy's turn is cut into thirds and each of the boss's thirteen attacks is a little score written in those thirds. The first version lasted 22 seconds against the test bot, so the boss learned to deflect, and the parry input changed twice before it felt like pressing on the beat."
@@ -58,3 +58,23 @@ Then the guard button went away. There is one attack button: it strikes the way 
 ## What is left
 
 Auto plays the duel and parries, but its parries have no timing. Whether 0.12 seconds either side of the beat is right for a hand is a number we will tune by playing.
+
+## 2026-12-15 — The boss moves big, and the motion ends on the beat
+
+One thing was left after widening the parry window: when to press still had to be counted off the floor's colours. The boss stood in one pose through a whole attack, and an unparried cut is shown 0.12 seconds after its beat, so pressing when you see the blade fall is always late.
+
+Now the boss's body moves on the tick before each hit, and the motion ends on the beat.
+
+- **A cut**: it swells to 1.22 times its size and draws back three quarters of a cell, holds, and in the last 0.1 seconds comes forward over half a cell. The blade arriving is the beat.
+- **A shock**: it leaps more than a cell, hangs, and comes down in that same last stretch. Landing is the beat. What cannot be parried moves differently from what can.
+
+![Before a triple cut: the boss drawn back and larger. Coming forward from here is the beat](/blog/voxel-roguelike-soulslike/wind-up-reared.png)
+
+The motion lasts as long as the time left to the beat, so after a cut that waited for a late press the next one is shorter and still ends on time. A ring closing on the player would time the press more exactly, but then the eye goes to the ring and not to the boss; it stays in reserve.
+
+Tests hold the timing. Whether the size is enough for a hand at full tempo is still something to find by playing.
+
+## History
+
+- 2026-12-14: the Soulslike mode, attacks as rows of ticks, deflect and posture, the attack button as parry
+- 2026-12-15: a big wind-up on the tick before each hit, ending on the beat
