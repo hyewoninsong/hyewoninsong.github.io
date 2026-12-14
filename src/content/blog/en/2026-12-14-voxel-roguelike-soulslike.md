@@ -76,11 +76,11 @@ Tests hold the timing. Whether the size is enough for a hand at full tempo is st
 
 ### The floor warning fills up with it
 
-With only the boss moving, the eye is split between the body and a floor that stands still. Now every marked cell grows a pale red square from its middle that gets larger and deeper, and covers the cell on the beat. The red and yellow lines and hatch stay.
+With only the boss moving, the eye is split between the body and a floor that stands still. Now each marked attack fills as one shape: pale red spreads from the middle of the whole of it, deepens, and covers all its cells on the beat. A ring fills from its inner edge outwards. The red and yellow lines and hatch stay.
 
-![A ripple called: the inner ring, landing next tick, is filling with red; the outer rings are still almost empty](/blog/voxel-roguelike-soulslike/warning-fills.png)
+![A ripple called: the inner ring, landing next tick, is filling as one band; the ring beyond it has just started, pale](/blog/voxel-roguelike-soulslike/warning-fills.png)
 
-It fills over the last three ticks and reads the beat clock every frame, so it pauses with the game and keeps time at any tempo. A see-through red was the first try and drew nothing: the pixel-art view skips see-through faces on the ground. The square is opaque and its colour does the deepening.
+It fills over the last three ticks and reads the beat clock every frame, so it pauses with the game and keeps time at any tempo. A see-through red was the first try and drew nothing: the pixel-art view skips see-through faces on the ground. The fill is opaque and its colour does the deepening. A version in between grew a square in each cell, which read as nine warnings instead of one; now one rectangle grows over the whole attack and each cell paints the part of itself inside it.
 
 ## History
 
