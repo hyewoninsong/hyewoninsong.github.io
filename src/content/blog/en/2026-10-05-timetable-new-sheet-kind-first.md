@@ -1,6 +1,6 @@
 ---
 title: "New timetables start with the type, and Return creates them"
-date: 2026-11-26T11:26:00+09:00
+date: 2026-12-16T21:02:00+09:00
 app: "timetable"
 tags: ["devlog", "design", "swiftui"]
 summary: "The New Timetable sheet now opens with nothing selected. Pick the vertical axis and the name field appears; Return creates the timetable. Tapping outside only lowers the keyboard — and building that showed that a blocked sheet stays silent when you tap its dimmed backdrop."
@@ -168,12 +168,28 @@ The cards for kind and axis used schematic drawings — gray bars and digits. Th
 Eleven days ago shrunken screens lost for two reasons: tiny text and one bake per language. Both came from assuming a baked screenshot.
 
 - **Nothing is baked.** The canvas behind the home timetable card and the calendar card's month view are already views in the app. They get sample data and a 0.62 `scaleEffect`. With no image file, language, dark mode and 12/24-hour time follow on their own.
-- **Not the whole screen.** Only the top is visible — day headers and about three hours, or the month title and three weeks — and the bottom fades into the card.
+- **Not the whole screen.** Only the top is visible — day headers and about three hours, or the month title and three weeks — and the bottom faded into the card until December (see below).
 - **The sample was already translated.** The sample timetable used for store screenshots has its titles in eighteen languages. It is read in the language the app chose, not the device language; otherwise an unsupported device language gets an English app with untranslated samples.
 
 ![Arabic — the same two cards with the time axis on the right and Arabic titles, weekdays and month name](/blog/timetable-new-sheet-kind-first/art-arabic.png)
 
 What lost: more detailed hand drawings (they drift every time the real screen changes), bundled images (18 languages × 2 appearances × 4 pictures, and blind to the time format), and offscreen rendering (blocks the main thread as the sheet appears). Still unverified: dark mode, iPad and the folding iPhone.
+
+## 2026-12-16 — Pictures end on a row, and the last step shows what you are about to make
+
+The four steps stay. We captured each one and fixed what looked off.
+
+![First step: the calendar card ends exactly after the third week with every chip intact, each caption sentence sits on its own line, and the checkmark is next to the title](/blog/timetable-new-sheet-kind-first/type-cards-row-cut.png)
+
+- **No more fade.** It was meant to say "this continues", but it smeared the last row and looked unfinished. Removing it exposed calendar chips cut in half. Months have four to six rows, so a fixed height cuts in a different place each month; the height is now derived from the row count and always ends after the third week.
+- **One sentence per line.** The checkmark moved up to the title row so captions get the full width. On iPad the extra line pushed the second card off the sheet, so `ViewThatFits` joins the sentences when there is room.
+- **Pressed cards shrink slightly instead of dimming.** The dimmed look was the same one used for cards you cannot pick.
+
+![Name step: above the summary rows, an empty view of the current month drawn with the chosen settings](/blog/timetable-new-sheet-kind-first/name-step-empty-preview.png)
+
+The name step now draws the document with the days and hours you picked. It is empty on purpose: the document opens empty, so sample events would be a lie.
+
+iPad, dark mode, Arabic, and large text were checked in the simulator this time. The foldable iPhone was not.
 
 ## History
 
@@ -182,3 +198,4 @@ What lost: more detailed hand drawings (they drift every time the real screen ch
 - 2026-10-09 — Type sheet replaced by a name alert; created by time, axis picked in the Display sheet.
 - 2026-11-15 — Alert replaced by four steps (kind → axis → range → name); calendars share the sheet, and the settings sheet no longer follows creation.
 - 2026-11-26 — Kind and axis cards show scaled-down real screens (week grid, month view) instead of diagrams.
+- 2026-12-16 — Pictures end on a row instead of fading; the name step previews the document.
