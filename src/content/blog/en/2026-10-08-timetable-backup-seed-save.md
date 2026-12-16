@@ -1,6 +1,6 @@
 ---
 title: "On a new device, the first launch was erasing the backup before offering to restore it"
-date: 2026-11-11T15:13:21+09:00
+date: 2026-12-17T08:49:49+09:00
 app: "timetable"
 tags: ["devlog", "data"]
 summary: "Before the app could offer to restore, the empty timetable it creates on first launch had already replaced the iCloud backup. Two reasonable rules met at the seed save."
@@ -252,6 +252,22 @@ Re-adding the iCloud entitlement nearly brought back an old problem too. With th
 
 Not shipped yet. The simulator cannot sign in to iCloud, so the captures above use an on-device folder in place of the container. Upload, download on another device and deletion reaching another device have not been observed. Eight checks for two real devices are written down, and the feature does not ship before they pass. Because backup is on by default, the privacy policy has to be published first.
 
+## December 17, 2026 — Restore failed on a new phone, because the app believed a timetable always exists
+
+People who use only timetables or only calendars now both get backups, and a backup restores onto a device with nothing on it. All of that was broken before.
+
+Tapping Restore from Backup on an empty home screen always failed. The app keeps a copy of the current data before replacing it and stops if it cannot. A fresh install has nothing to copy, so a rule meant to protect data turned away the people who needed the backup most. Calendar-only users never got a backup at all, while Settings said backups were automatic.
+
+A comment in the backup code read "zero timetables is a state the app cannot produce." It was true until late November, when the first launch stopped creating a default timetable. Underneath, one function returned nothing for two different reasons: never saved, and could not read. The timetable side treated both as unreadable and blocked the backup; the calendar side treated both as absent and wrote backups with the calendars missing. The two are now separate. Empty is saved as empty; unreadable is not saved.
+
+Fixing it exposed one more gap. When a damaged store was recovered from its spare copy, the result was shown but not written back, so quitting without an edit made the next launch look like a new install. It is now written immediately.
+
+![Restore list with two rows: "1 timetable · 0 calendars · This device" and "0 timetables · 1 calendar" (Korean UI)](/blog/timetable-backup-seed-save/list-calendar-count.png)
+
+The list and the confirmation now show both counts, including zero. Restore replaces everything, so "0 calendars" is the warning that your current calendars will go.
+
+The tests had stayed quiet because every simulated device started with a default timetable. The new ones start the way the app really does, with nothing. Round trips through real iCloud still have to be checked on physical devices.
+
 ## History
 
 - October 8, 2026 — Hold backup writes before a fresh install creates its default timetable.
@@ -261,3 +277,4 @@ Not shipped yet. The simulator cannot sign in to iCloud, so the captures above u
 - October 13, 2026 — Remove quiet-query auto-release, move coordinated I/O off the UI actor, distinguish upload completion, and clear pre-restore undo/redo.
 - October 13, 2026 — Compare the account token at every launch (sign-out is not a switch), check for an existing file at the first write after a discovery release, never rewrite the backup right after a restore and warn on newer-app backups, add "Start a new backup from this device" to the offer.
 - November 11, 2026 — Record the October 13 removal; one set per install (one file a day, newest seven); restore only a backup picked from the list, with a pre-restore copy; no restore offers; deletion only by choice (not shipped yet).
+- December 17, 2026 — Back up timetable-only and calendar-only devices, restore onto an empty device, separate "empty" from "unreadable", show calendar counts.
