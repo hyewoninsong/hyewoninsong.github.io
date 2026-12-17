@@ -1,6 +1,6 @@
 ---
 title: "How saved data disappears quietly — eleven holes from one audit"
-date: 2026-11-20T11:48:29+09:00
+date: 2026-12-17T09:37:54+09:00
 app: "timetable"
 tags: ["devlog", "data", "android"]
 summary: "A day spent reading the save-file path and the time/period switch in the timetable app turned up eleven ways user data could change or vanish. None crashed. Every one ended as a success."
@@ -150,6 +150,20 @@ Unifying the date encoding of shared files was dropped at first and reversed the
 
 Still open: an on-device upgrade and rollback, covered so far only by tests that inject the version, and an actual file exchange between the two platforms.
 
+## 2026-12-17 — no database and no old file does not mean a fresh install
+
+Timetables moved from a JSON file to SQLite too. Before shipping the first database version I went back over the move. A normal update and an app killed midway were both safe: one transaction, and the old file is renamed only after it lands, never deleted.
+
+The gap came after. With neither a database nor an old file, the app assumed a fresh install. It did not look at the renamed original next to it or the widget's copy, which still held everything.
+
+**An app crash and a power cut are different failures.** WAL with `synchronous=NORMAL` does not sync at commit. A crash is fine; a power cut can drop the commit while the rename survives. The one write that justifies retiring the original now runs under `synchronous=FULL` and `fullfsync`. Everyday saves stay as they were.
+
+**A fresh install means no trace at all.** The app now tries the widget's copy, then the renamed original, and reports a loss if only unreadable copies remain. If the widget's copy reads cleanly with zero timetables, the user deleted them, and nothing is resurrected.
+
+**Recovered data is written back at once.** Filling the screen from a copy without saving it looks fine until the next launch, which is empty. The tests missed it because each opened the store once. Migration tests should open it twice.
+
+I built the file state a power cut would leave rather than cutting power. An on-device upgrade is still to be done before release.
+
 ## History
 
 - 2026-10-13 — save/load and kind-switch audit, eleven holes
@@ -157,3 +171,4 @@ Still open: an on-device upgrade and rollback, covered so far only by tests that
 - 2026-10-13, final pass — invariant fuzz tests; save-on-disappear bypassing the confirmation
 - 2026-10-13, night — Android port: kept copy instead of a mirror, marker file, one undo without grouping
 - 2026-11-20 — calendar database: no version backup or newer-app notice (second store), mirror moved to a file, shared file decoded once, calendar file times as ISO
+- 2026-12-17 — timetable database move reviewed: look for traces first, make the migrating write survive a power cut
