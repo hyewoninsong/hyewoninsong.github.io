@@ -20,6 +20,8 @@ A pattern is picked from the steps the built-in enemies use, plus two that take 
 
 ![Pattern page: the step strip on the left, a T shape marked on a 7x7 grid, the same shape in red on the preview lawn](/blog/voxel-roguelike-workshop/pattern-editor.png)
 
+This page has changed completely since: [text buttons became grids that move](/en/blog/2026-12-18-voxel-roguelike-pattern-editor/).
+
 ![Map Maker with two drawn creatures, a statue and tiles showing the cells they strike](/blog/voxel-roguelike-workshop/map-maker.png)
 
 ## A drawn monster is a thick cut-out, not a sprite
