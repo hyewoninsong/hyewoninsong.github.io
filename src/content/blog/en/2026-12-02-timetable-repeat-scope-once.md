@@ -1,6 +1,6 @@
 ---
 title: "We asked 'this event, following, or all?' three times — now once, when you select"
-date: 2026-12-17T10:22:38+09:00
+date: 2026-12-18T03:45:03+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "design"]
 summary: "Recurring calendar events asked for the edit scope on select, on save and on delete. The answers could contradict each other, and the live preview could differ from what got saved. The scope is now chosen once, on the grid, and everything else follows it."
@@ -72,12 +72,23 @@ When a change reaches past what you can see, a line now appears under the grid w
 
 It stays quiet when you dragged after choosing "All schedules" yourself. Asking before deleting lost again: a question you see every time is one you stop reading.
 
-The same review found a real bug. Choose "This and following", drop the block on the weekday of another occurrence, and the two days swap, as intended. Drag once more, and earlier weeks changed too.
+The same review found a real bug. Choose "This and following", drop the block on the weekday of another occurrence, and that occurrence steps aside to the nearest free day, as intended. Drag once more, and earlier weeks changed too.
 
 On the drop, the selection moves to the occurrence now under your finger, but the scope stayed with the block you had dragged. With no scope on the new selection, the app fell back to its default, the whole series. Scope and anchor date now travel with the selection. Every test had stopped at the first drop, so the drag tests now drag a second time.
+
+## 2026-12-18 — A missing toast led to a wrong save
+
+On a landscape iPad, the editor sits next to the week view. It has no checkmark: edits are saved when the selection clears.
+
+Yesterday's "title changed for all events" line never appeared there. Logging its condition showed the scope was "All schedules", not "This schedule only". The toast was fine; the save was wrong. Moving one Monday occurrence to Tuesday and tapping an empty slot moved next week's Monday too, while the editor still read "This schedule only".
+
+It was a matter of order. Tapping an empty slot clears the grid's selection first, and the chosen scope with it. The editor's selection clears a beat later. In between, the form redrew, recomputed what it would save, found no scope and fell back to the whole series. About 0.08 seconds later, that was saved.
+
+Clearing the scope now goes through one function, and that function saves first. We had only ever looked at the edited week, where moving one occurrence and moving the series look the same. Scope checks now include the following week.
 
 ## History
 
 - 2026-12-02 — Scope is chosen once, at selection.
 - 2026-12-07 — Unlocking with a repeating event tapped shows the scope menu.
 - 2026-12-17 — Changes that reach every occurrence say so afterwards, with Undo. Fixed the scope being lost after a drop. The text now reflects that nothing is locked.
+- 2026-12-18 — Fixed "This schedule only" edits in the iPad side editor being saved to the whole series.
