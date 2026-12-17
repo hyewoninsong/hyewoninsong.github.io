@@ -1,6 +1,6 @@
 ---
 title: "We asked 'this event, following, or all?' three times — now once, when you select"
-date: 2026-12-07T10:50:13+09:00
+date: 2026-12-17T10:22:38+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "design"]
 summary: "Recurring calendar events asked for the edit scope on select, on save and on delete. The answers could contradict each other, and the live preview could differ from what got saved. The scope is now chosen once, on the grid, and everything else follows it."
@@ -24,17 +24,13 @@ One rule: **the scope is set when you select on the grid, and drag, live preview
 
 On iPhone the editor covers the grid, so the outlines are hidden. The editor's title now carries the scope instead of "Edit Schedule".
 
-![The editor title shows the chosen scope; title, color and Repeat are dimmed, with a one-line reason at the top](/blog/2026-12-02-timetable-repeat-scope-once/sheet-this-only.png)
+![The editor title shows the chosen scope, "This schedule only"](/blog/2026-12-02-timetable-repeat-scope-once/sheet-this-only-open.png)
 
 There is no scope control inside the editor: two places to choose would bring the conflict back. If you picked wrong, close and pick again. Only in the wide side-by-side layout, tapping the open block again reopens the scope menu, and the outlines and preview change together.
 
-## "This schedule only" edits only what belongs to that occurrence
+## Values that cannot differ per occurrence
 
-One late question remained: changing the repeat pattern after choosing a single occurrence. A single occurrence has no rule, so we used to ask again. Now the repeat controls are dimmed rather than hidden, because a missing setting reads as a removed feature.
-
-Title, color and the shared note are locked for the same reason. They cannot differ per occurrence, so editing them in a "This schedule only" editor used to change the whole series, under a title that said otherwise. What stays editable is what belongs to the occurrence: time, day, alert, and the note for that date. One line at the top of the editor explains all the dimmed fields.
-
-A side effect: occurrences that were moved to another day used to select as "This schedule only" without asking. With the rule locked in that scope, there would be no way to reach the series from them, so they now show the menu too.
+Title, color, the shared note and the repeat pattern belong to the series, so a single occurrence cannot have its own. We first dimmed those fields in a "This schedule only" editor and added a line explaining why. That lasted a day: fixing a typo in a name meant closing the editor and picking a scope again. Nothing is locked now. Those values go to every occurrence whichever scope you chose.
 
 ## What removing the question exposed
 
@@ -50,7 +46,7 @@ A three-day-old rule reset the selection to the default scope after a note-only 
 
 ## Where it stands
 
-A long press selects with the default scope, the whole series, because the gesture doubles as a drag. Trash in that state removes the series. It is visible and undoable, and it is the spot to watch. Verified on iPhone only so far.
+A long press selects with the default scope, the whole series, because the gesture doubles as a drag. Trash in that state removes the series. It was the spot to watch, and on December 17 we changed it. Verified on iPhone only so far.
 
 ## 2026-12-07 — Unlocking asks the same question
 
@@ -66,7 +62,22 @@ An occurrence moved to another day gets its two-row menu, as it does on a tap. O
 
 The cause: when the tap learned to ask first, the unlock path stayed on the older rule. Two routes to the same result, one updated. The timing needed care too. Unlocking zooms the grid from 30-minute to 5-minute rows, so a menu shown immediately lands where the block used to be.
 
+## 2026-12-17 — No question before, one line after
+
+Asking once left some changes silent. Long-press a block, tap trash, and the series disappears from every week, while the week on screen loses only a block or two. Renaming in a "This schedule only" editor renames every occurrence.
+
+When a change reaches past what you can see, a line now appears under the grid with Undo next to it: all events deleted, all events changed, or title changed for all events.
+
+![Right after saving a new title: both days changed, and a toast says so with an Undo button](/blog/2026-12-02-timetable-repeat-scope-once/rename-toast.png)
+
+It stays quiet when you dragged after choosing "All schedules" yourself. Asking before deleting lost again: a question you see every time is one you stop reading.
+
+The same review found a real bug. Choose "This and following", drop the block on the weekday of another occurrence, and the two days swap, as intended. Drag once more, and earlier weeks changed too.
+
+On the drop, the selection moves to the occurrence now under your finger, but the scope stayed with the block you had dragged. With no scope on the new selection, the app fell back to its default, the whole series. Scope and anchor date now travel with the selection. Every test had stopped at the first drop, so the drag tests now drag a second time.
+
 ## History
 
 - 2026-12-02 — Scope is chosen once, at selection.
 - 2026-12-07 — Unlocking with a repeating event tapped shows the scope menu.
+- 2026-12-17 — Changes that reach every occurrence say so afterwards, with Undo. Fixed the scope being lost after a drop. The text now reflects that nothing is locked.
