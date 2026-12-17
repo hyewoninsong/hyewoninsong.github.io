@@ -20,6 +20,8 @@ summary: "맵·몹·함정을 플레이어가 직접 만드는 워크숍을 넣�
 
 ![패턴 편집 화면: 왼쪽에 스텝 줄과 추가할 스텝 목록, 가운데 7x7 격자에 찍은 T자 모양, 오른쪽 미리보기에 같은 모양이 빨갛게 깔려 있다](/blog/voxel-roguelike-workshop/pattern-editor.png)
 
+이 화면은 그 뒤로 완전히 바뀌었다. [글자 버튼을 움직이는 격자로 바꾼 이야기](/ko/blog/2026-12-18-voxel-roguelike-pattern-editor/)는 따로 적었다.
+
 맵 메이커의 목록에는 기본 몹·함정과 내가 만든 것이 같이 나온다. 놓은 타일을 한 번 더 누르면 90도 돌고, 때리는 칸도 같이 돈다.
 
 ![맵 메이커: 내가 그린 빨간 몹 둘과 석상, 때리는 칸이 표시된 타일이 놓인 풀밭](/blog/voxel-roguelike-workshop/map-maker.png)
