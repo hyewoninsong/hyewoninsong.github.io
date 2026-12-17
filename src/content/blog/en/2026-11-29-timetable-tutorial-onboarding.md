@@ -1,6 +1,6 @@
 ---
 title: "Two tutorials instead of one: first install starts at the + button, replay covers editing only"
-date: 2026-12-02T03:58:00+09:00
+date: 2026-12-17T11:35:43+09:00
 app: "timetable"
 tags: ["devlog", "design", "swiftui"]
 summary: "A fresh install now opens on an empty home and walks you to the + button to create your first timetable or calendar. Replay skips that and runs only the ten editing steps. Calendars add two more: set a repeat, then pick how far a change reaches."
@@ -88,7 +88,24 @@ One snag: after saving, the event stays selected, and a tap on a selected event 
 
 Checked on iPhone from repeat through picking a scope. The iPad edit pane and languages other than Korean have not been looked at yet.
 
+## 2026-12-17 — On Android too, and walking it to the end found three dead ends
+
+The Android app now starts at the + button on an empty home as well, and its calendar guide runs all thirteen steps including repeat and repeat scope. The port passed some three thousand automated tests. Following it by hand on an emulator, first step to last, got stuck three times.
+
+| Where it stuck | What was happening | Fix |
+|---|---|---|
+| Replaying on a calendar with events: "Create" is impossible | The week opened locked | Watch the state's flow, not the value on screen |
+| The trash button leaves you on "Delete" | The event was gone but the guide was never told | One delete path instead of two |
+| The first row of the scope menu is hidden | The card grew to explain three options and covered it | Scroll the grid once when the menu opens |
+
+The lock was the subtle one. The guide unlocks the grid when an editing step begins; a week with events opens locked. When both happen inside one frame, the value the screen sees goes from locked to locked. A `LaunchedEffect` keyed on it never runs again, and the lock button is disabled during the guide, so you could not fix it yourself. The guide now collects the `StateFlow` and unlocks whenever it locks.
+
+A fresh install would never have shown this, because an empty calendar opens unlocked. A guide needs one full walk from every place it can start.
+
+Walked end to end on a phone-size emulator in English. Real devices, large fonts and right-to-left languages are still to come.
+
 ## History
 
 - 2026-11-29 — Split the guide into first install and replay; added "open a week" for calendars.
 - 2026-12-02 — Added the repeat and repeat scope steps for calendars.
+- 2026-12-17 — Brought both guides to Android and fixed three places where it got stuck.
