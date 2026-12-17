@@ -1,6 +1,6 @@
 ---
 title: "Players draw their own monsters, and mark where they hit, cell by cell"
-date: 2026-12-09T22:15:56+09:00
+date: 2026-12-17T23:45:46+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A workshop where the player makes maps, creatures and floor tiles. Patterns are built from fixed steps plus cell shapes drawn on a grid, not scripts, so the rule that every hit is announced a turn early holds for anything a player makes."
@@ -129,7 +129,72 @@ Drawings got a symmetric pen, line, box, outline and a second idle frame. **Game
 
 Finger use is checked only through dev-flag screenshots and tests; a real phone is next. The new bodies have one attack each, and the 13-block depth makes the beast's tail stand up rather than trail.
 
+## 2026-12-17 — The workshop, resized for a thumb
+
+More tools had meant tighter buttons, and on a phone they were hard to hit. Buttons are bigger now, the long panel is split into three pages, and panels slide instead of jumping. Before, then after (screens are in Korean; the game has both languages):
+
+![Figure screen before: small buttons sink into a dark panel and the chosen Pen is darker still](/blog/voxel-roguelike-workshop/thumb-figure-before.png)
+
+![Figure screen after: larger buttons, the chosen one in yellow, Undo and Redo in the top bar, three pages on the right](/blog/voxel-roguelike-workshop/thumb-figure-after.png)
+
+### One colour was 16 points wide
+
+The canvas is 720 units high and a phone shows it at about 390 points, so a unit is roughly 0.55 pt. Apple suggests 44 pt for a touch target.
+
+| | Before | After |
+|---|---|---|
+| Button height | 46 (about 25 pt) | 60 (about 33 pt) |
+| Figure colour | 30 (about 16 pt) | 48 (about 26 pt) |
+| Drawing colour | 42 (about 23 pt) | 50 (about 27 pt) |
+
+![The figure's colour panel at the same scale, old on the left and new on the right](/blog/voxel-roguelike-workshop/thumb-swatches.png)
+
+Stopping short of 44 pt was deliberate: it needs 80 units, which leaves no room for the figure between the panels. The chosen button also used to be *darker* than the rest. It is yellow now, as is a switch that is on.
+
+![Drawing screen, before above and after below](/blog/voxel-roguelike-workshop/thumb-drawing.png)
+
+### Undo stays put
+
+Undo used to scroll away with the tool panel. It now sits in the top bar, dims when there is nothing to take back, and repeats while held. The screen title made room for it.
+
+![Just after painting the headband red: Undo is lit, Redo is still dim](/blog/voxel-roguelike-workshop/thumb-undo-lit.png)
+
+### One long scroll became three pages
+
+Changing the body meant scrolling past colours, views and the preview. The right panel is now **Colour, View, Body**. The cost is that the preview is one tap away; the board already shows the figure large, so that was the thing to give up.
+
+![View page: side, Cut, preview and its motions](/blog/voxel-roguelike-workshop/thumb-page-view.png)
+
+![Body page with Beast chosen: everything fits without scrolling](/blog/voxel-roguelike-workshop/thumb-page-body.png)
+
+Scrolling itself was broken in practice: the panels are nearly all buttons, and a button swallowed any drag that began on it. Now a finger that moves more than 14 units (about 8 pt) cancels the press and scrolls the panel. A tap that slips less is still a tap.
+
+### It moves, but never makes you wait
+
+A folding panel slides out in 0.22 s and the figure follows into the free space, where it used to teleport.
+
+![Four moments of the left panel folding, top to bottom: the figure follows as the panel leaves](/blog/voxel-roguelike-workshop/thumb-panel-slide.png)
+
+Presses give, switches slide, pages fade in, all within 0.06–0.28 s. One rule holds throughout: the action is done the moment you press, and the animation catches up. Press again mid-fold and the panel turns back from where it is.
+
+### Writing the test showed that tiles never saved
+
+Creatures and tiles share one editor screen. A new test opened and saved both, and the tile failed: no file, no message.
+
+![Tile Maker after pressing Save: nothing above, before the fix; a "saved" line at the bottom right below, after it](/blog/voxel-roguelike-workshop/thumb-tile-save.png)
+
+The save function read `figure`, a field only creatures have. The thing being edited is one untyped variable, so GDScript cannot catch that when compiling. At run time the function stops at that line, the app carries on, and Godot still exits with 0. The code now asks which kind it has first, and our test routine opens and saves a shared screen once per kind, counting any `SCRIPT ERROR` in the output as a failure.
+
+### The Map Maker grew too
+
+Button styles live in one place, so the Map Maker and the workshop's front page changed with it. The bigger buttons pushed the Map Maker's top bar off a tablet-width screen in English, so its title went as well.
+
+![Map Maker, before above and after below](/blog/voxel-roguelike-workshop/thumb-map-maker.png)
+
+Scrolling, taps, folding and holding were checked with simulated touch. Whether 33 pt is enough is still open until a real thumb tries it.
+
 ## History
 
 - 2026-11-27: the workshop (map, creature and tile makers).
 - 2026-12-09: fifteen figure-editing tools: aim, pull, cut, select, auto parts, colour, shade, stamps, new bodies.
+- 2026-12-17: bigger buttons, three pages on the right panel, sliding panels, and tiles that save.
