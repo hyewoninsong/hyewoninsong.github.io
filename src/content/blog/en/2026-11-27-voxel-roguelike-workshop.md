@@ -1,6 +1,6 @@
 ---
 title: "Players draw their own monsters, and mark where they hit, cell by cell"
-date: 2026-12-17T23:45:46+09:00
+date: 2026-12-18T00:55:17+09:00
 app: "voxel-roguelike"
 tags: ["devlog", "godot", "design"]
 summary: "A workshop where the player makes maps, creatures and floor tiles. Patterns are built from fixed steps plus cell shapes drawn on a grid, not scripts, so the rule that every hit is announced a turn early holds for anything a player makes."
@@ -167,7 +167,7 @@ Changing the body meant scrolling past colours, views and the preview. The right
 
 ![Body page with Beast chosen: everything fits without scrolling](/blog/voxel-roguelike-workshop/thumb-page-body.png)
 
-Scrolling itself was broken in practice: the panels are nearly all buttons, and a button swallowed any drag that began on it. Now a finger that moves more than 14 units (about 8 pt) cancels the press and scrolls the panel. A tap that slips less is still a tap.
+Scrolling itself was broken in practice: the panels are nearly all buttons, and a button swallowed any drag that began on it. Now a finger that moves more than 14 units (about 8 pt) cancels the press and scrolls the panel. A tap that slips less is still a tap. At this point that held for touch only; the mouse followed a day later.
 
 ### It moves, but never makes you wait
 
@@ -193,8 +193,70 @@ Button styles live in one place, so the Map Maker and the workshop's front page 
 
 Scrolling, taps, folding and holding were checked with simulated touch. Whether 33 pt is enough is still open until a real thumb tries it.
 
+## 2026-12-18 — No more grabbing the scroll bar, and buttons got pictures
+
+Take hold of any list or panel in the workshop and it follows. Buttons that were words alone now have a line icon in front. Yesterday's section said a drag on a button scrolls its panel; with a mouse it still did not.
+
+### One complaint, two faults
+
+The same drag on the creature list, before and after. Before, the list stayed put and the entry under the pointer was chosen.
+
+![The same drag on the workshop's first screen. Above, before: the list has not moved and an entry is selected. Below, after: the list has scrolled and nothing is selected](/blog/voxel-roguelike-workshop/drag-hub.png)
+
+- **With a mouse, nothing could be dragged.** Godot's `ScrollContainer` can be scrolled by its content, but only where there is a touch screen. Yesterday's check used simulated touch, so it passed.
+- **Lists could not be dragged even by a finger.** Maps, creatures, tiles and stamps sit in an `ItemList`, which has a scroll bar and the wheel and nothing else.
+
+One small component now does the dragging for both, also when the drag starts on a button.
+
+![The figure's tool panel dragged by a button, before on the left and after on the right, where the move buttons have come into view](/blog/voxel-roguelike-workshop/drag-tools.png)
+
+![The Map Maker's ground list, before and after the same drag](/blog/voxel-roguelike-workshop/drag-palette.png)
+
+The pattern's row of cards swipes sideways. Holding a card still lifts it to change the order, and the two do not mix.
+
+![The pattern row before and after a swipe: cards 5 to 12 are in view and the order is unchanged](/blog/voxel-roguelike-workshop/drag-strip.png)
+
+Let go and it glides on a little. The button where the drag began is not pressed.
+
+### Lists choose on release
+
+An `ItemList` chooses on press, so every drag would have chosen something. It now chooses when the finger lifts, and only if it did not drag.
+
+Godot can also present the mouse as touch, which fixes `ScrollContainer` with one setting. It lost because the drawing and figure boards would receive every mouse stroke twice, and lists would still not move.
+
+One slip on the way: distance was first measured from the point where the drag was recognised. In a quick flick, the first movement is nearly the whole flick, so the panel stayed where it was. Now only the 14-unit allowance is taken off.
+
+### Icons stand before the words, not in place of them
+
+![Map Maker tools before and after: arrows for Raise and Lower, a tree for Scenery, a ghost for Creatures, a door for Exit](/blog/voxel-roguelike-workshop/icons-map-tools.png)
+
+![The Map Maker's top bar before and after; Undo and Redo dim together with their icons](/blog/voxel-roguelike-workshop/icons-map-top.png)
+
+![The workshop's first screen before and after: plus, pencil, play, and a red bin for Delete](/blog/voxel-roguelike-workshop/icons-hub.png)
+
+![The drawing screen before and after](/blog/voxel-roguelike-workshop/icons-drawing.png)
+
+![The figure screen before and after: a plus box for Add, a minus box for Carve, a half-filled circle for Shade](/blog/voxel-roguelike-workshop/icons-figure.png)
+
+![The Body page before and after: a paw for Beast, wings for Flyer, a mound for Blob](/blog/voxel-roguelike-workshop/icons-body.png)
+
+Step cards already play what they do, so on the Moves page only the tabs and the turn buttons got icons.
+
+![The Moves page before and after: icons on the tabs, Pause and Next turn; the step cards are unchanged](/blog/voxel-roguelike-workshop/icons-moves.png)
+
+![The save dialog before and after: pencil, disk and bin](/blog/voxel-roguelike-workshop/icons-dialog.png)
+
+The icons are short pieces of SVG in the code, drawn once in white and tinted with the button's text colour, so chosen, dim and red buttons need no second picture. They are looked up by the button's label: Save looks the same on every screen. `+` `-` `<` `>` are signs already and got none.
+
+A test fails when a worded button has no icon. It paid off at once, catching the Pause and Next turn buttons that arrived from other work in the meantime.
+
+### What it cost
+
+Wider buttons take room. The drawing tools went from two rows to three, the preview's motions from one to two, and the figure's colour page now runs slightly past the screen. With dragging in place that seemed acceptable. The drags were checked by automated tests and simulated input; a real phone is still to come.
+
 ## History
 
 - 2026-11-27: the workshop (map, creature and tile makers).
 - 2026-12-09: fifteen figure-editing tools: aim, pull, cut, select, auto parts, colour, shade, stamps, new bodies.
 - 2026-12-17: bigger buttons, three pages on the right panel, sliding panels, and tiles that save.
+- 2026-12-18: lists and panels scroll by dragging, and buttons have icons.
