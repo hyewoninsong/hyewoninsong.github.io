@@ -191,7 +191,7 @@ The name step now draws the document with the days and hours you picked. It is e
 
 Korean screenshots alone hid one bug. Captured in all eighteen languages, the bottom titles in the timetable picture were cut in half in English, Spanish, and Russian: an event running past noon centers its title right where the picture ends, and only one-line titles squeezed in. The sample events now stop at the visible noon line.
 
-iPad, Mac, a folded iPhone Duo, dark mode, Arabic, and large text have been checked. The unfolded Duo has not.
+iPad, Mac, iPhone Duo both folded and unfolded, dark mode, Arabic, and large text have all been checked.
 
 ## History
 
