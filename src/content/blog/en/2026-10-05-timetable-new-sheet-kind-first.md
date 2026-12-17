@@ -1,6 +1,6 @@
 ---
 title: "New timetables start with the type, and Return creates them"
-date: 2026-12-16T21:02:00+09:00
+date: 2026-12-17T09:08:59+09:00
 app: "timetable"
 tags: ["devlog", "design", "swiftui"]
 summary: "The New Timetable sheet now opens with nothing selected. Pick the vertical axis and the name field appears; Return creates the timetable. Tapping outside only lowers the keyboard — and building that showed that a blocked sheet stays silent when you tap its dimmed backdrop."
@@ -189,7 +189,9 @@ The four steps stay. We captured each one and fixed what looked off.
 
 The name step now draws the document with the days and hours you picked. It is empty on purpose: the document opens empty, so sample events would be a lie.
 
-iPad, dark mode, Arabic, and large text were checked in the simulator this time. The foldable iPhone was not.
+Korean screenshots alone hid one bug. Captured in all eighteen languages, the bottom titles in the timetable picture were cut in half in English, Spanish, and Russian: an event running past noon centers its title right where the picture ends, and only one-line titles squeezed in. The sample events now stop at the visible noon line.
+
+iPad, Mac, a folded iPhone Duo, dark mode, Arabic, and large text have been checked. The unfolded Duo has not.
 
 ## History
 
