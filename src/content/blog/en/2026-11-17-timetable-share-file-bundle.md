@@ -1,6 +1,6 @@
 ---
 title: "To share calendars as files, we turned the share file into a zip, then went back to JSON a day later"
-date: 2026-11-18T12:32:13+09:00
+date: 2026-12-18T03:14:05+09:00
 app: "timetable"
 tags: ["devlog", "data"]
 summary: "The .supertimetable share file now carries calendars too. Adding a type field to the JSON would have made older apps read a calendar as a broken timetable, so the container became a zip. A day later we reversed that and went back to a single JSON file."
@@ -60,7 +60,7 @@ So the zip is gone. Both files are a single JSON again:
 
 | File | What is written now | In an older app |
 |---|---|---|
-| Timetable | The same JSON as before November 17, byte for byte | Opens as before |
+| Timetable | The same JSON as before November 17, byte for byte | Opens (repeats kept only one day; see December 18) |
 | Calendar | `{"documentType": "calendar", "calendar": { … }}` | "Can't open this file" |
 
 The calendar file took a second pass. The first version put a marker at the top of the calendar JSON. That caused exactly what we had worried about: because the calendar's keys have the timetable's names and places, an older app imported the file as a weekly timetable, and one-off events became weekly ones. The November 17 judgment that a wrong import is worse than a refusal was right. Going all the way to a zip to avoid it was not.
@@ -69,9 +69,27 @@ One level of wrapping is enough. With the calendar under a `calendar` key, the t
 
 The zip reader was removed too. Files made by the test builds of those two days no longer open; exporting again is cheaper than keeping code that vets someone else's zip. iOS and Android changed together.
 
-One test stands in for older apps. It feeds an exported calendar file to the timetable reader and expects it to fail. Opening the file in the actual store version is still to do.
+One test stands in for older apps. It feeds an exported calendar file to the timetable reader and expects it to fail. Opening the file in the store version had to wait a month (last section).
+
+## 2026-12-18: the old app opened the file and kept one day of each repeat
+
+In the meantime the timetable file got the same wrapping as the calendar. The body sits under a `timetable` key, and a copy for older apps is written at the top level. New apps read only the body, so the plan was that the body could change while the copy stayed in the old shape.
+
+We finally built store version 1.2.6 from its source and opened a new file in it. It opened on both iOS and Android, but a Monday, Wednesday and Friday class was there **only on Monday**.
+
+The copy was not in the old shape. Since November 14 the app has written a repeating class as one entry with `"weekdays": [0, 2, 4]`, and the copy simply duplicated the body. Version 1.2.6 doesn't know `weekdays`, skips it without a word, and keeps the entry's own day.
+
+| Where | Read by | How a repeat is written |
+|---|---|---|
+| `timetable` body | New apps | One entry plus `weekdays` |
+| Top-level copy | Older apps | One entry per day |
+
+The copy now writes one entry per day. The body stays as it was, since new apps read it correctly.
+
+The tests had missed this because they read the copy back with **today's** code, which knows `weekdays`. The new test looks at the JSON itself: no `weekdays` key, and one entry for each day.
 
 ## History
 
 - 2026-11-17: added calendar file sharing and made the share file a zip bundle
 - 2026-11-18: withdrew the zip, both writing and reading, and went back to a single JSON file; a calendar sits under a `calendar` key so older apps refuse it
+- 2026-12-18: opened a new file in the store version, then changed the copy for older apps to write repeats one entry per day
