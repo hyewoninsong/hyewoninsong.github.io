@@ -56,8 +56,8 @@ The miss was simple: the model was picked by its name. Tests use a fake recogniz
 
 ## No Mac, no problem
 
-The large model only runs on the Mac, and the pen lives on the iPad. So there are two engines: if the server at the address in settings is reachable, it reads; if not, on-device recognition does. An unreachable server isn't asked again for a minute, and if it's busy for more than 30 seconds, the device reads that one group.
+The large model only runs on the Mac, and the pen lives on the iPad. So there are two engines: if the local model server on the same machine is reachable, it reads; if not, on-device recognition does. The address is fixed in the app — an address field in settings was there at first and then removed, because there is one server and nobody using the app needs to know where it is. An unreachable server isn't asked again for a minute, and if it's busy for more than 30 seconds, the device reads that one group.
 
 ## What's left
 
-The accuracy table used handwriting fonts, not a real pen. And the path from an iPad to the Mac's model is only an address field so far — on a real device today, on-device recognition does the reading.
+The accuracy table used handwriting fonts, not a real pen. And there is no path yet from an iPad to the Mac's model — on a real device today, on-device recognition does the reading.
