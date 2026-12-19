@@ -56,8 +56,10 @@ The miss was simple: the model was picked by its name. Tests use a fake recogniz
 
 ## No Mac, no problem
 
-The large model only runs on the Mac, and the pen lives on the iPad. So there are two engines: if the local model server on the same machine is reachable, it reads; if not, on-device recognition does. The address is fixed in the app — an address field in settings was there at first and then removed, because there is one server and nobody using the app needs to know where it is. An unreachable server isn't asked again for a minute, and if it's busy for more than 30 seconds, the device reads that one group.
+The large model only runs on the Mac, and the pen lives on the iPad. So there are two engines: if our server is reachable, the model behind it reads; if not, on-device recognition does. The address is fixed in the app — an address field in settings was there at first and then removed, because there is one server and nobody using the app needs to know where it is.
+
+The model server itself is not on the internet. It has no authentication, so anyone could run, pull or delete models. A small relay on the Mac is exposed instead, and it accepts one job: a picture of handwriting in, the text out. Model and prompt are fixed on the server, size and rate are capped, and a backlog is turned away at once — the app then reads that group on device. Pictures and text are not kept. An unreachable server isn't asked again for a minute, and if it's busy for more than 30 seconds, the device reads that one group.
 
 ## What's left
 
-The accuracy table used handwriting fonts, not a real pen. And there is no path yet from an iPad to the Mac's model — on a real device today, on-device recognition does the reading.
+The accuracy table used handwriting fonts, not a real pen. The server path was checked on the simulator only, not on a real iPad. And with the feature on, pictures of handwriting leave the device — so it is off by default, and the settings screen says so.
