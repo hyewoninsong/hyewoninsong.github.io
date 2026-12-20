@@ -1,9 +1,9 @@
 ---
-title: "Handwriting turns into type as you write — and the OCR model read it worst"
-date: 2026-12-20T03:12:00+09:00
+title: "Handwriting turns into type as you write — and the better model was taken back out"
+date: 2026-12-20T12:55:00+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui"]
-summary: "The pen tool got one toggle. With it on, what you write on a page becomes typed text in the same spot a few seconds later. A local model on the Mac reads it when reachable; otherwise the device does. The model built for reading text in photos returned one word out of three."
+summary: "The pen tool got one toggle. With it on, what you write on a page becomes typed text in the same spot a few seconds later. The device does the reading. A model on the Mac read slightly better, but the price was sending handwriting off the device, so it was removed."
 ---
 
 A note written in the margin with a pen is a picture. You can't search it, and it shows up in your collected notes as a scrap of ink. Now, with the text button in the pen settings row turned on, handwriting becomes typed text in the same place a few seconds after you write it.
@@ -21,7 +21,7 @@ Handwriting in this app is saved in groups: lift the pen for 1.5 seconds and the
 | It was read | The ink is swapped for text in the same spot, in the ink's color |
 | It wasn't | Nothing. It stays handwriting |
 
-Requests queue up one at a time, even if five groups pile up. The local model handles one request at a time and is shared with another app on the same Mac.
+Reading queues up one group at a time, even if five pile up, so text appears in the order you wrote it.
 
 ## Swap the contents, don't delete and recreate
 
@@ -29,13 +29,13 @@ Deleting the ink and inserting a new text box is less code. Two things ruled it 
 
 Every mark on a page has a node in the mind map. Delete and recreate, and the node loses its place. Swapping the mark's kind and contents keeps the node where it was — an image node becomes a text node.
 
-And undo. Models get things wrong, and undo is the only way back to your handwriting, so it has to take exactly one step.
+And undo. Recognition gets things wrong, and undo is the only way back to your handwriting, so it has to take exactly one step.
 
 The answer isn't trusted blindly either. Code checks whether the text could have come from that ink: too many characters for the ink's width, or more lines than strokes, and it's thrown away. That keeps an arrow from becoming a sentence.
 
 ## The OCR model was the worst reader
 
-Two models were already running on the Mac under Ollama: a large text model and a small one made for reading text in photos. Reading handwriting sounded like the small one's job. It reads a full exam page well in 6–8 seconds.
+The first plan was to have a model on the Mac do the reading, not the device. Two models were already running there under Ollama: a large text model and a small one made for reading text in photos. Reading handwriting sounded like the small one's job. It reads a full exam page well in 6–8 seconds.
 
 Unit tests all passed. In the simulator, a hand-drawn "H" never changed. No error — the model answered in half a second with nothing.
 
@@ -54,12 +54,19 @@ The large text model, which also accepts images, got all four in about a second.
 
 The miss was simple: the model was picked by its name. Tests use a fake recognizer, so they pass whatever the model says. Sending the feature's real input to the server once, before wiring anything, would have shown this in five minutes.
 
-## No Mac, no problem
+## The better reader was removed
 
-The large model only runs on the Mac, and the pen lives on the iPad. So there are two engines: if our server is reachable, the model behind it reads; if not, on-device recognition does. The address is fixed in the app — an address field in settings was there at first and then removed, because there is one server and nobody using the app needs to know where it is.
+By the table, the large text model should do the reading, so that is what was built. It only runs on the Mac and the pen lives on the iPad, so a fixed address was set up with a small relay on the Mac. The model server itself was never put on the internet — it has no authentication, so anyone could run, pull or delete models. The relay accepted one job: a picture of handwriting in, the text out. The app in the simulator converted handwriting through that address in 1.6 seconds.
 
-The model server itself is not on the internet. It has no authentication, so anyone could run, pull or delete models. A small relay on the Mac is exposed instead, and it accepts one job: a picture of handwriting in, the text out. Model and prompt are fixed on the server, size and rate are capped, and a backlog is turned away at once — the app then reads that group on device. Pictures and text are not kept. An unreachable server isn't asked again for a minute, and if it's busy for more than 30 seconds, the device reads that one group.
+Then it came out. Look at the table again: the device got every Korean sentence right. The gap is one letter in an English line and a single-letter group. The price of that gap:
+
+- With the feature on, pictures of your handwriting leave the device.
+- The Mac and its tunnel have to be up. When they are not, the device reads anyway.
+- A public address has to be defended, and a key shipped inside an app is not a secret.
+- The large model wavered too: the same "H" was read correctly once and wrongly once.
+
+Four samples do not justify that. Reading now happens on the device only. Handwriting never leaves it, and there is no server and no setting.
 
 ## What's left
 
-The accuracy table used handwriting fonts, not a real pen. The server path was checked on the simulator only, not on a real iPad. And with the feature on, pictures of handwriting leave the device — so it is off by default, and the settings screen says so.
+The accuracy table used handwriting fonts, not a real pen. A few dozen samples of real pen writing through both readers would show whether the gap is worth a server. Until then, a group with a single letter may stay as handwriting.
