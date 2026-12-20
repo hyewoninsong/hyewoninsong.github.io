@@ -1,6 +1,6 @@
 ---
 title: "Handwriting turns into type as you write — and the better model was taken back out"
-date: 2026-12-20T12:55:00+09:00
+date: 2026-12-20T17:44:00+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui"]
 summary: "The pen tool got one toggle. With it on, what you write on a page becomes typed text in the same spot a few seconds later. The device does the reading. A model on the Mac read slightly better, but the price was sending handwriting off the device, so it was removed."
@@ -70,3 +70,27 @@ Four samples do not justify that. Reading now happens on the device only. Handwr
 ## What's left
 
 The accuracy table used handwriting fonts, not a real pen. A few dozen samples of real pen writing through both readers would show whether the gap is worth a server. Until then, a group with a single letter may stay as handwriting.
+
+## 2026-12-20 — Writing you resume joins the text box before it
+
+Groups close on time alone, so pausing two seconds in the middle of a sentence split it into two text boxes, and two nodes in the map. Now, when a newly read group sits where a continuation would, it is appended to the previous text box instead of becoming its own.
+
+Position decides, measured in line heights.
+
+| Where the new ink starts | How it joins |
+|---|---|
+| Same line, within 0.35 line heights of the previous ink | No space |
+| Same line, within 2 line heights | With a space |
+| The line right below, near the left edge of the text | On a new line |
+| Anywhere else | Its own text box |
+
+After a two-line group, the distance is measured from the end of the last line, not the longer one above. Ink more than three times larger or smaller is treated as something else. The box keeps its top-left corner and grows; the resumed ink and its node go away. Undo is still one step: the box gets its old text back and the continuation returns as handwriting.
+
+Three alternatives lost. A longer closing delay makes conversion slower and still splits on a longer pause. Re-reading the combined ink would help single letters, but the ink is discarded on conversion, so the storage format would have to keep it. Joining any nearby text box would erase boundaries the user made — only boxes converted from handwriting in this sitting, and untouched since, are candidates.
+
+The three thresholds were checked with straight strokes, not real pen writing. If spacing comes out wrong, 0.35 is the first to tune.
+
+## History
+
+- 2026-12-20 — Handwriting to text; the Mac model was added, then removed for on-device reading.
+- 2026-12-20 — Resumed writing joins the previous text box.
