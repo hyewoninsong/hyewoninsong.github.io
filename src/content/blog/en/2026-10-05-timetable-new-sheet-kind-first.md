@@ -1,12 +1,12 @@
 ---
 title: "New timetables start with the type, and Return creates them"
-date: 2026-10-09T01:45:00+09:00
+date: 2026-12-17T09:08:59+09:00
 app: "timetable"
 tags: ["devlog", "design", "swiftui"]
 summary: "The New Timetable sheet now opens with nothing selected. Pick the vertical axis and the name field appears; Return creates the timetable. Tapping outside only lowers the keyboard — and building that showed that a blocked sheet stays silent when you tap its dimmed backdrop."
 ---
 
-On Oct 5, creating a timetable in SuperTimetable went in one order: pick the vertical axis (by time or by period), then type a name, and Return created the timetable. On Oct 9 that sheet became a name-only alert and the axis is picked in the Display sheet that opens right after — see the last section. The sections in between are kept as they were written.
+On Oct 5, creating a timetable in SuperTimetable went in one order: pick the vertical axis (by time or by period), then type a name, and Return created the timetable. On Oct 9 that sheet became a name-only alert, and on Nov 15 the alert gave way to four illustrated steps — see the last two sections. The sections in between are kept as they were written.
 
 ## The sheet opens with nothing selected
 
@@ -124,8 +124,80 @@ The store event card for "new period timetable" is still the exception: same ale
 
 Eight UI tests used to tap the period tile in the old sheet. Their fixture schedules are seeded only when a timetable is created as a period timetable, so those tests now enter through the same deep link the event card uses.
 
+## 2026-11-15 — The alert is gone: four steps, and calendars take the same path
+
+The name-only alert was fast, and that was the problem. The axis choice lived in a settings sheet that opened right after creation and closed with one tap, so many people never noticed that a period-based timetable existed. Calendars, added since, showed nothing at all after their name alert.
+
+Creating anything now opens one sheet with four steps.
+
+| Step | What it asks |
+|---|---|
+| 1 | Timetable or calendar — two cards, each with a drawing and a line of explanation |
+| 2 | By time or by period — two more illustrated cards |
+| 3 | Which days, and which hours (or the period rules) |
+| 4 | A name, plus a summary of the choices. The checkmark creates it |
+
+![Step one — two cards under "What would you like to make?". The timetable card shows the same colored blocks repeating across weekdays; the calendar card shows a month of dates with colored marks](/blog/timetable-new-sheet-kind-first/steps-type.png)
+
+![Step two — the By Time card has blocks of uneven length on a 9–12 hour scale; the By Period card has blocks that fit numbered slots exactly](/blog/timetable-new-sheet-kind-first/steps-axis.png)
+
+Every step has a default selected, so three taps on the arrow reach the end. Nothing is forced; the steps only make sure each choice is seen once.
+
+### The name went last
+
+The requested order was name first. It moved to the end for two reasons: the default name depends on the kind ("New Timetable" or "New Calendar"), and a name field on step one raises the keyboard over the very drawings the steps exist to show. The last step does not focus the field on its own, and an empty name falls back to the default.
+
+![Last step — a name field with a placeholder, a four-row summary card, and the checkmark at the top right](/blog/timetable-new-sheet-kind-first/steps-name.png)
+
+### What lost
+
+- **Keeping the alert and adding hints to the settings sheet.** That sheet is opened dozens of times after creation; first-run guidance there is noise every other time.
+- **A fifth step for text color.** Missing it at creation costs nothing, and every extra step pushes "Create" further away.
+- **Shrunken real screenshots as the art.** Lost at the time: they turn text into specks and need re-rendering per language, so the drawings were schematic. Reversed on 2026-11-26 — scaling the live views instead of baking screenshots removes both problems (below).
+
+The settings sheet no longer opens after creation. Still unverified: iPad, the folding iPhone, dark mode, and how the captions wrap in long-worded languages.
+
+## 2026-11-26 — The diagrams are gone: the cards show the real screens
+
+The cards for kind and axis used schematic drawings — gray bars and digits. They did not look like the screen you get after choosing, so the picture could not answer "what will I see?". Now each card holds the real thing.
+
+![Step one — the timetable card shows the top of a real week grid with day headers, a time axis and titled blocks; the calendar card shows the first three weeks of a month view with dates and title chips; both fade out at the bottom](/blog/timetable-new-sheet-kind-first/art-type.png)
+
+![Step two — the same events in both cards; only the vertical axis differs: clock times versus numbered periods](/blog/timetable-new-sheet-kind-first/art-axis.png)
+
+Eleven days ago shrunken screens lost for two reasons: tiny text and one bake per language. Both came from assuming a baked screenshot.
+
+- **Nothing is baked.** The canvas behind the home timetable card and the calendar card's month view are already views in the app. They get sample data and a 0.62 `scaleEffect`. With no image file, language, dark mode and 12/24-hour time follow on their own.
+- **Not the whole screen.** Only the top is visible — day headers and about three hours, or the month title and three weeks — and the bottom faded into the card until December (see below).
+- **The sample was already translated.** The sample timetable used for store screenshots has its titles in eighteen languages. It is read in the language the app chose, not the device language; otherwise an unsupported device language gets an English app with untranslated samples.
+
+![Arabic — the same two cards with the time axis on the right and Arabic titles, weekdays and month name](/blog/timetable-new-sheet-kind-first/art-arabic.png)
+
+What lost: more detailed hand drawings (they drift every time the real screen changes), bundled images (18 languages × 2 appearances × 4 pictures, and blind to the time format), and offscreen rendering (blocks the main thread as the sheet appears). Still unverified: dark mode, iPad and the folding iPhone.
+
+## 2026-12-16 — Pictures end on a row, and the last step shows what you are about to make
+
+The four steps stay. We captured each one and fixed what looked off.
+
+![First step: the calendar card ends exactly after the third week with every chip intact, each caption sentence sits on its own line, and the checkmark is next to the title](/blog/timetable-new-sheet-kind-first/type-cards-row-cut.png)
+
+- **No more fade.** It was meant to say "this continues", but it smeared the last row and looked unfinished. Removing it exposed calendar chips cut in half. Months have four to six rows, so a fixed height cuts in a different place each month; the height is now derived from the row count and always ends after the third week.
+- **One sentence per line.** The checkmark moved up to the title row so captions get the full width. On iPad the extra line pushed the second card off the sheet, so `ViewThatFits` joins the sentences when there is room.
+- **Pressed cards shrink slightly instead of dimming.** The dimmed look was the same one used for cards you cannot pick.
+
+![Name step: above the summary rows, an empty view of the current month drawn with the chosen settings](/blog/timetable-new-sheet-kind-first/name-step-empty-preview.png)
+
+The name step now draws the document with the days and hours you picked. It is empty on purpose: the document opens empty, so sample events would be a lie.
+
+Korean screenshots alone hid one bug. Captured in all eighteen languages, the bottom titles in the timetable picture were cut in half in English, Spanish, and Russian: an event running past noon centers its title right where the picture ends, and only one-line titles squeezed in. The sample events now stop at the visible noon line.
+
+iPad, Mac, iPhone Duo both folded and unfolded, dark mode, Arabic, and large text have all been checked.
+
 ## History
 
 - 2026-10-05 — Type first, Return creates. Backdrop taps are caught separately.
 - 2026-10-06 — One axis tile shared with the Display sheet; fixed the name field hiding behind the keyboard.
 - 2026-10-09 — Type sheet replaced by a name alert; created by time, axis picked in the Display sheet.
+- 2026-11-15 — Alert replaced by four steps (kind → axis → range → name); calendars share the sheet, and the settings sheet no longer follows creation.
+- 2026-11-26 — Kind and axis cards show scaled-down real screens (week grid, month view) instead of diagrams.
+- 2026-12-16 — Pictures end on a row instead of fading; the name step previews the document.

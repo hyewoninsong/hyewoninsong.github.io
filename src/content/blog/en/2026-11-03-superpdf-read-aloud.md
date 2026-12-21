@@ -1,6 +1,6 @@
 ---
 title: "SuperPDF reads the book aloud and turns the page when it's done"
-date: 2026-11-10T02:48:45+09:00
+date: 2026-12-21T11:14:46+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui"]
 summary: "One button reads from the current page and keeps going, page after page. Why it uses on-device voices rather than a cloud TTS, why the text never comes from the document on screen, and four on-device neural voices added side by side for testing."
@@ -19,9 +19,9 @@ While reading, pause, speed, and stop take the place of contents and bookmarks. 
 | To | Do |
 |---|---|
 | Start | Speaker button, from the current page |
-| Pause / resume | The play-pause button, also on the lock screen |
-| Speed and voice | The `1.0×` menu: 0.75× to 2×, voices for the page's language |
-| Jump | Turn to another page by hand; reading restarts there |
+| Pause / resume | The pill under the page, also on the lock screen (it started out inside the popover; see 2026-11-10 below) |
+| Speed and voice | The bar button's popover: 0.75× to 2×, voices for the page's language |
+| Jump | Tap a line of text while reading to start there; turn to another page to start at its top |
 | Stop | The square button, or close the book |
 
 Reading continues with the screen off. A phone call pauses it, and it does not resume on its own afterwards.
@@ -128,7 +128,7 @@ Only Apple's system voice normalizes text on its own. None of the four on-device
 
 Only those three patterns are expanded, and only then is the integer part read as a Sino-Korean number. Spelling every integer was considered and rejected that day: the models already read "52주" correctly, and Korean counters like "한 번" (one time) use native numerals that a rule would get wrong more often than the model does (two days later, integers followed by a native counter were spelled after all — see the 2026-11-06 afternoon section). The step runs for Korean pages only and for all four neural engines. The system voice path was left alone at first; since 2026-11-05 it gets the same step (see below).
 
-Ranges got one refinement the same afternoon. Korean has two number systems, and a range followed by a native counter (people, items, times, hours, animals, books…) reads with native numerals: "3~4명" becomes "서너 명" (three or four people), "1~2번" "한두 번", "10~20명" "열에서 스무 명". It applies from 1 to 99 and only for counters on a list. Patching sherpa-onnx itself would have meant carrying a C++ fork and still fixing Kokoro and the VITS voices separately.
+Ranges got one refinement the same afternoon. Korean has two number systems, and a range followed by a native counter (people, items, times, hours, animals, books…) reads with native numerals: "3\~4명" becomes "서너 명" (three or four people), "1\~2번" "한두 번", "10\~20명" "열에서 스무 명". It applies from 1 to 99 and only for counters on a list. Patching sherpa-onnx itself would have meant carrying a C++ fork and still fixing Kokoro and the VITS voices separately.
 
 ### Three counters were left off the list on purpose
 
@@ -136,11 +136,11 @@ Some counters take both number systems depending on what they mean, and the char
 
 | Counter | Native reading | Sino reading | Common in books |
 |---|---|---|---|
-| 장 | sheets of paper | chapters (3장 4절) | chapters — "covered in chapters 3~4" |
-| 대 | vehicles, machines | age decades, eras (20~30대, 1990년대) | decades — `20~30대` is itself a range |
-| 분 | people (honorific) | minutes (3~4분) | minutes |
+| 장 | sheets of paper | chapters (3장 4절) | chapters — "covered in chapters 3\~4" |
+| 대 | vehicles, machines | age decades, eras (20\~30대, 1990년대) | decades — `20~30대` is itself a range |
+| 분 | people (honorific) | minutes (3\~4분) | minutes |
 
-Putting them on the list turns "3~4장" into "three or four" in native numerals, which is simply wrong when it means chapters. Leaving them off makes "3~4장" (sheets) come out Sino-Korean, which sounds stiff but is still understood. The two mistakes are not symmetric, so the rule leans toward the common meaning. Telling them apart properly needs context (is the subject a person, does "takes" follow), which is a job for a morphological analyzer or a model, not a rule.
+Putting them on the list turns "3\~4장" into "three or four" in native numerals, which is simply wrong when it means chapters. Leaving them off makes "3\~4장" (sheets) come out Sino-Korean, which sounds stiff but is still understood. The two mistakes are not symmetric, so the rule leans toward the common meaning. Telling them apart properly needs context (is the subject a person, does "takes" follow), which is a job for a morphological analyzer or a model, not a rule.
 
 "개월" (months) and "시대" (eras) are a different case: the list check asks whether the next characters start with `개` or `시`, so "3~4개월" would match `개` and read natively. A short exception list sends those Sino-Korean counters back to Sino numerals while keeping `개` and `시` themselves.
 
@@ -265,7 +265,7 @@ With tables out of the way, the next thing the voice read was a chart: the famou
 
 ### Figures are found by the shape of their lines
 
-Vision's document recognizer returns tables; nobody returns figures. A chart arrives from OCR as short lines scattered over the page, so that scatter became the signal. A fragment is a line narrower than 30% of the page or made mostly of numbers. Vertically close fragments form a block; a wide prose line between them breaks it. A block is a figure only when it has six or more fragments, left edges in at least three places (lists and dialogue share one), and at least two pairs sitting side by side at the same height (a centered poem has none). The union rectangle is the figure; every line whose center falls inside is skipped, including a small table inside the chart. The title above and the source line below stay outside and are read like captions. The notice is "Figure skipped." and the toggle is now "Read tables, figures, and formulas".
+Vision's document recognizer returns tables; nobody returns figures. A chart arrives from OCR as short lines scattered over the page, so that scatter became the signal. A fragment is a line narrower than 30% of the page or made mostly of numbers. Vertically close fragments form a block; a wide prose line between them breaks it. A block is a figure only when it has six or more fragments, left edges in at least three places (lists and dialogue share one), and at least two pairs sitting side by side at the same height (a centered poem has none). The union rectangle is the figure; every line whose center falls inside is skipped, including a small table inside the chart. The title above and the source line below stayed outside and were read like captions (reversed on Nov 10, see below). The notice is "Figure skipped." and the toggle is now "Read tables, figures, and formulas".
 
 Ink-density line detection and image XObjects in text-layer PDFs were considered: letters are lines too, vector charts are not images, and a scanned page is one big image.
 
@@ -400,6 +400,68 @@ The screenshot probe first said "figure found". The status bar, the side buttons
 
 The fix: a vertical **axis ladder** — four or more single-number fragments sharing an edge, evenly spaced, changing by a constant step — is enough on its own. Lowering the pair threshold would have turned two-column lists into figures. If OCR drops one tick, the ladder breaks and the old rule decides.
 
+## 2026-11-10 — A Korean book suddenly said "Figure skipped" in an English voice
+
+A page with nothing but two bar charts was read as "Figure skipped." by an English male voice. The skip notice takes its language from the prose left after tables and figures are removed; here the chart titles sat inside the figure, the only other line was the page number, and empty text has no language — so the notice fell back to English. The reader then re-detected the page script as English and switched voices.
+
+The notice language now falls back in three steps: prose outside figures, then all text on the page (titles and legends included, used for detection only), then the language already being read. English is the last resort. A screenshot probe reproduced it in a minute, and two new tests cover a figure-only page and a numbers-only chart.
+
+## 2026-11-10 — The figure was skipped but its title was read; numbered captions now belong to the figure
+
+On Figure 1-9, a bar chart of returns by holding period, the bars, ticks, and legend dropped out and "Figure skipped." played, but only after the label "그림 1-9" and both title lines were read in full.
+
+![The second title line above the bar chart is highlighted as being read, even though the chart itself is skipped](/blog/superpdf-read-aloud/caption-read-before.png)
+
+That was the Nov 6 design: captions sit outside the figure, so read them. Listening, it sounds broken: a long name, then "skipped". The screenshot probe showed the figure region was exactly right, so detection stayed untouched and captions are attached afterwards.
+
+- A line that starts with a figure or table label and a number ("그림 1-9", "도표 6-1", "Figure 3.", "Table 2"), narrower than half the page and within 15% of page height above or below the figure, joins the figure along with up to three lines between (title, subtitle).
+- "출처:" / "Source:" lines next to the figure join too. The highlight during the notice now covers the caption.
+- Prose references don't count: "〈그림 1-10〉은 …" starts with a bracket, "그림 1-10에서" has a letter right after the number, and a wide "그림 1-9 를 보면 …" line fails the width check.
+
+Lost alternatives: treating any line right above a figure as its title (eats the last line of the preceding paragraph), and reading the caption in place of the notice (exactly what the report objected to). Unlabeled titles are still read; they can't be told from prose by shape alone.
+
+## 2026-11-10 — Pausing took two taps; a pill under the page fixes that, and tapping a line moves the reading there
+
+After the reading controls moved into the right-hand bar (November 8), pause and stop lived inside the popover behind the speaker button. Two taps to pause, every time. And the reading position was page-granular: turn the page and it restarts at the top, but inside a page there was no way to say "from here", even though the current line is painted blue on the page.
+
+### One pill while reading
+
+While reading, a glass pill sits under the page: pause/play on the left, the page being read in the middle, stop on the right. While text is being prepared, the pause slot shows a spinner. The pill hides with the rest of the buttons when you tap the page, and sits above the tool row while editing. On a device with a vertical bar (iPhone Duo) it stands in for the page-number pill. Speed, figures, model and voice stay in the popover; only the two frequent actions came out.
+
+![The pill under the page while reading — pause, 1 / 3, stop; the edit toggle bottom right](/blog/superpdf-read-aloud/transport-pill.png)
+
+### Tap a line to read from there
+
+Tap a line of text while reading and the voice starts there; if it was paused, it resumes there. On a two-page spread, tapping the facing page reads that page without turning.
+
+The hit test uses the script's line rectangles: inside a line, that line; in the gap between lines, the nearer one; outside the text width or farther than one line height from the nearest line, not a text tap at all, so the tap falls through to hiding the buttons or selecting an underline. Because one tap has to be split two ways synchronously, only pages whose script is already loaded answer: the page being read and the prefetched next page, which is exactly the two pages of a spread.
+
+![After tapping the middle of the body — the blue band moved to the tapped line and the buttons stayed](/blog/superpdf-read-aloud/tap-reads-from-line.png)
+
+### What lost
+
+- **Bar button tap = pause, long-press = popover.** The most literal reading of the request, but a system toolbar item's long press only opens a `Menu`, and the reasons for replacing menus with popovers on November 8 still stand. Stop would also hide behind the long press.
+- **Speed in the pill.** Rarely changed mid-read, and the longer pill fights the edit toggle on a portrait iPhone.
+- **Long-press to pick the position.** The finger tool's long press is free, but a listener reaching for a spot taps first.
+- **Fetch the tapped page's script on demand.** Asynchronous; meanwhile the tap cannot be routed.
+- **Word granularity.** The script only has line ranges, and the marker is per line.
+
+Costs: underlines on text lines cannot be selected while reading (stop first), and tapping text no longer hides the buttons (tap the margin). The Duo layout and facing-page taps have not been checked on a device yet.
+
+## 2026-11-11 — Saving every 500 steps finally made progress, then filled the trash and lost it
+
+Voice training runs on free Colab sessions stitched together. Each session spends about two hours on setup before training starts, and the last one died before its first 2000-step save, so it kept nothing. Saving every 500 steps (about 15 minutes on a T4) fixed that: this session went from 14,000 to 20,500.
+
+**What went wrong.** The syncer copied each checkpoint into the mounted Drive and deleted the previous one, which on a mounted Drive means moving it to the trash. About 1.6 GB per save landed there, and nine saves filled the free 15 GB. After that, copies into the mount still looked successful in Colab, but the cloud upload failed quietly in the background. The syncer kept deleting the previous set anyway, so the newest cloud copy of every checkpoint lived only in the trash. I emptied the trash to free space without checking that the newest set existed outside it. Everything after step 14,000 was gone, and only an inference-only 14,000 model on the Mac survived.
+
+**The fix.**
+- Upload through the Drive API, list the folder again, and delete the old set only when every new file shows the local size.
+- Delete directly instead of to trash, so there is no trash to fill. The old rule left emptying the trash to a person because permanent deletion should not be automated, and that rule is what put the only copy in the trash.
+- Check free space first. If the new set does not fit, upload nothing, delete nothing, and print a loud warning.
+- Resume from a generator-only file: merge its 1,164 tensors into the pretrained model, keep only the 103 posterior-encoder (enc_q) tensors from pretraining, retrain the discriminators, and continue counting from 14,000.
+
+The cost is 6,500 steps and the discriminators' state. The next session asks for two consents, Drive mount and account auth. Before emptying Drive trash, check the storage page for the newest set outside it.
+
 ## History
 
 - 2026-11-03 — read aloud with system voices, automatic page turns, scanned pages from OCR
@@ -417,4 +479,8 @@ The fix: a vertical **axis ladder** — four or more single-number fragments sha
 - 2026-11-08 — separate Model and Voice sheets (two menu rows, the voice sheet opens on the chosen model), multiple model repositories with a `?` format guide, inner-page Done now closes the sheet
 - 2026-11-08 early — percent-tick chart read with figures off: the page-number filter trimmed `%` as punctuation and dropped the ticks first; page numbers are now filtered after figures and only decoration is trimmed; a one-screenshot probe script
 - 2026-11-09 — resuming a paused neural voice crashed: `AVAudioEngine.start()` raised an exception `catch` cannot catch after the audio graph changed; the player now rebuilds the engine and replays the current sentence
+- 2026-11-10 — figure-only page announced in English and switched to an English voice; notice language now falls back to all page text, then the language being read
+- 2026-11-10 — figure label and title were read before "Figure skipped.": numbered captions and source lines now join the figure; unlabeled titles still read
+- 2026-11-10 — a pill under the page (pause, page, stop) while reading, and tapping a text line reads from that line (loaded pages only; margin taps behave as before)
 - 2026-11-10 — bar chart without value labels read tick by tick: one side-by-side pair only; an evenly stepped axis ladder now marks a figure, and the probe masks app overlays first
+- 2026-11-11 — saving every 500 steps on free Colab reached 20,500, but trash filled the 15 GB quota, uploads failed silently and the newest copy lived only in the trash until it was emptied: uploads now go through the Drive API with a size check before deleting (no trash), a free-space guard, and a generator-only resume path

@@ -1,6 +1,6 @@
 ---
 title: "The title list now shows a silhouette of each timetable"
-date: 2026-11-04T16:00:16+09:00
+date: 2026-11-13T17:10:00+09:00
 app: "timetable"
 tags: ["devlog", "swiftui", "design"]
 summary: "The timetable list's title view gets a small preview per row. It is not the card preview scaled down but a Canvas silhouette of the blocks, drawn in microseconds. The type icon gave up its spot."
@@ -50,7 +50,68 @@ The Android title list now swaps the 28dp kind icon for a 40x52dp silhouette, dr
 
 The kind icon is gone visually, but a screen reader still hears the kind as the row's state description. The thumbnail itself is hidden from accessibility as decoration.
 
+## 2026-11-11 — The calendar list follows the same two views
+
+The calendar segment of the same sheet was a plain list of names with swipe-to-delete, a grammar the timetable side had already dropped. The view-style button now applies to both segments, and duplicate, rename, delete and reorder live in edit mode on both.
+
+![Calendar card view: this month's grid with colored bars under the days that have events](/blog/timetable-list-row-thumbnail/calendar-month-card.png)
+
+Each calendar's card is the current month, paged sideways. Unlike the timetable card, it is not a baked image. A month is 42 day cells and a few bars, so the card is built from the same parts as the real month view and changes whenever that view does. What got cheaper is the data: the whole grid is resolved in one pass and grouped by date, where per-cell lookups would run 42 times per card. A test compares the two per day. The month shown is today's, not wherever the calendar was last scrolled, because a list is for comparing calendars side by side.
+
+![Calendar title list: a small month on each row, days with events filled in the event's color](/blog/timetable-list-row-thumbnail/calendar-title-rows.png)
+
+In the title list, the 40×52pt slot holds a small month drawn on a `Canvas`: at first one square per day filled with the first event's color (the picture above). That version lasted a day; it is now a scaled-down month card, for the reason in the 2026-11-12 section below.
+
+### After a delete, every button went dead
+
+Deleting a calendar in edit mode should hand the target to the next one. The delete worked, but the target vanished and duplicate, rename and delete were all disabled. The screen right after the alert closed looked fine; it only showed on the second delete.
+
+The list state was one struct passed down as a `@Binding`, and the alert's `isPresented` was a binding built from one of its fields. Logging showed the setter being called twice on dismissal: the first call sees the state after the delete, the second, 35 ms later, sees the state from before it. Writing one field through a struct binding reads, modifies and writes the whole struct, so the second call put the deleted calendar back as the target. A guard in the setter does not help, since the stale copy passes it too. The state is now an `@Observable` class, so a field write goes to the one live object. Anything confirmed through an alert now gets one more step after it closes.
+
+Not yet checked on iPad widths, the foldable iPhone, or a real device.
+
+## 2026-11-12 — The small month has to be the big month, shrunk
+
+After a day of use, the small month and the month card did not read as the same calendar. The card has white cells, a day number, and colored bars under it. The small month was a mosaic of color-filled tiles. Switching views flies the card into its row thumbnail, and it landed as a different drawing.
+
+![The small month at real size, enlarged four times, and the month card: the same bars on the same days](/blog/timetable-list-row-thumbnail/calendar-thumb-month-style.png)
+
+The thumbnail is now the card in miniature: hairlines between weeks, a 1.5pt dot where the day number goes (a filled circle for today, weekend colors, dimmed neighbors), and the day's event bars underneath in the card's order, as many as the row height holds: two in a six-week month, three in a five-week one.
+
+The original reasoning was that numbers and four bars are unreadable at 40pt. True for the numbers, but the thing that needs to survive is the shape, "a mark with colored lines under it", and dots and 1pt bars keep it. Still one `Canvas` pass at the same size. Not yet checked in the real list, in right-to-left languages, or on iPad.
+
+## 2026-11-13 — One line of text next to the picture: what is on now, what comes next
+
+Even with the silhouette, a row was a picture, a name, and a lot of empty space. The thumbnail already makes the row tall enough for a second line, so the question was only what to write there.
+
+The rule: write what the picture cannot say. Day range, hours, and event count are already in the silhouette. What you can answer without opening the timetable is "what is happening now, and what is next". The logic is the one the widget and the Siri shortcut use, and the first version borrowed the widget's wording too.
+
+![First version, with the widget's wording: no end time for the event in progress, and a finished day reads only "Done for today · Mon 11:00"](/blog/timetable-list-row-thumbnail/row-status-first.png)
+
+On screen, two of those sentences fell short. A widget can stop at "Now · English", but in a list the next question is "until when". And "Done for today · Mon 11:00" never says what is at 11 on Monday.
+
+![Final version: the row in progress carries its end time, and a finished day names the next event with its day and time](/blog/timetable-list-row-thumbnail/row-status-final.png)
+
+| State | The row says |
+|---|---|
+| An event is in progress | Now · English · until 17:05 |
+| More events later today | Next · English 13:00 |
+| Today is over or empty | Next · Music Theory · Mon 11:00 |
+| Nothing in the next week | No events today |
+
+Calendar rows follow the same rule, looking seven days ahead. Each row recomputes on its own every minute.
+
+One thing went in and came back out: a small bell at the end of rows whose timetable has alarms. The app removed its per-timetable alarm switch two months ago, and a bell in that spot reads as something you can tap. The two new sentences shipped in all eighteen languages. Later the same day the remaining states went on screen: 12-hour time, dark mode, Arabic, iPad, and the folding iPhone. One thing broke. A one-line limit truncates at the tail by default, so a long title pushed out the end time, the very thing this line added.
+
+![Bottom row: a long title shrinks in the middle and the end time stays](/blog/timetable-list-row-thumbnail/row-status-long-title.png)
+
+Truncation now happens in the middle. Splitting the title into its own text would look cleaner, but where the time sits in the sentence differs per language. Not yet checked on a real device or on Mac.
+
 ## History
 
 - 2026-11-03 — silhouette thumbnails in the title list, replacing the type icon.
 - 2026-11-04 — Android port: `Canvas` silhouette, pure-function coordinates, kind read as state description
+- 2026-11-11 — the calendar list gets both views: a month card and a small month per row; an alert setter writing back a stale struct copy
+- 2026-11-12 — the calendar thumbnail becomes a miniature of the month card: day dots, event bars, week lines; the filled-tile version is gone
+- 2026-11-13 — a second line per row: what is on now and what is next, with the end time and the next event's title; the alarm bell was tried and dropped
+- 2026-11-13 — remaining states checked on screen; long titles now truncate in the middle so the end time survives

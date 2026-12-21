@@ -1,6 +1,6 @@
 ---
 title: "Underlines were ruler-straight. Now four marks look hand-drawn, and you pick the style after you draw"
-date: 2026-11-07T18:41:09+09:00
+date: 2026-12-21T03:46:31+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui", "design"]
 summary: "SuperPDF grew from two line styles to five: highlighter, underline, strikethrough, circle, box. The lines wobble like a pen stroke with a per-highlight fixed seed, and a tooltip opens right after you draw so you can switch."
@@ -112,6 +112,18 @@ Until now all four line marks were even-width, like a ballpoint. The handwriting
 
 The width formula comes from the handwriting fountain pen, but the taper length is proportional to the stroke (half of it at sharpness 100) rather than the fixed 10–60pt handwriting uses, which left a 400pt underline needle-sharp for its last 13pt. There is no pressure: a mark is computed from the text line, so there is no force to read. Fountain marks are drawn as filled outlines with per-point width instead of a stroked line, computed in screen space so a rotated scan still gets a screen-aligned nib. The setting lives next to the wobble in the mark's small versioned JSON; older marks read as ballpoint, and a test checks the ballpoint path is unchanged point for point. Not yet tried with a Pencil on a real device.
 
+## 2026-12-21 — One in five circles vanished at zero wobble
+
+While bringing the wobble slider to the Android version, we dragged it to 0 and drew two circles. One stayed. The other disappeared the moment the finger lifted. It was still saved, and tapping it still showed its handles. Only the line was missing, and because the shape is seeded by the mark's id, that circle would stay missing forever.
+
+A circle goes once around and then a little further, for the tail. At zero wobble the tail has zero length. If rounding pushed the last point a hair past the end of the turn, the tail formula divided by zero, then multiplied by a deviation of zero. The result is NaN, and one NaN point keeps the whole path from drawing.
+
+The iPhone version had the same bug: the formula was ported, so the bug came along. Running 500 seeds through the iPhone code, 109 failed. The existing test checked a single seed, which happened to be a good one. Both platforms now check that every coordinate is finite across 500 seeds, and circles you already drew show up again.
+
+The same day brought a second NaN on Android. Pinch to zoom looked fine until you let go, and then the page was gone. When the last finger lifts there is no pressed pointer, so Compose's `calculateCentroid()` returns an unspecified offset, which is NaN inside. Multiplying by zero movement does not save you, and `coerceIn` lets NaN through. Screenshots taken mid-pinch never show it, so zoom is now checked after the fingers are up.
+
+Verified on an emulator on the Android side, not yet on a real phone.
+
 ## History
 
 - 2026-11-02 — Five line styles, hand-drawn marks, a tooltip after drawing
@@ -119,3 +131,4 @@ The width formula comes from the handwriting fountain pen, but the taper length 
 - 2026-11-03 — Wobble slider (0–100), popover arrow no longer pinned
 - 2026-11-05 — Fresh marks get handles only; the tooltip is for tapped marks
 - 2026-11-07 — Pen shapes for marks: ballpoint / fountain (nib sharpness, flatness)
+- 2026-12-21 — Circles that vanished at zero wobble (a division by zero), and the same NaN in Android zoom
