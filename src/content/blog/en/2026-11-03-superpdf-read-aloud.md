@@ -1,6 +1,6 @@
 ---
 title: "SuperPDF reads the book aloud and turns the page when it's done"
-date: 2026-11-11T09:08:00+09:00
+date: 2026-12-21T11:14:46+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui"]
 summary: "One button reads from the current page and keeps going, page after page. Why it uses on-device voices rather than a cloud TTS, why the text never comes from the document on screen, and four on-device neural voices added side by side for testing."
@@ -390,6 +390,16 @@ Now the player listens for that notification and for media-services resets. When
 
 The simulator doesn't change audio routes, so it never shows this crash. The cause comes from the log and the code, and still needs a check on a device: read, pause, dictate or swap headphones, resume.
 
+## 2026-11-10 — A bar chart was read tick by tick: its only evidence of being a figure was one legend pair
+
+The next chart in the same book was a bar chart of 19 countries. With figures off, it was read as "8%, 6%, stocks, long bonds, short bonds, 4%…".
+
+The figure detector wants scattered short fragments, at least two of them side by side. Those pairs usually come from x-axis ticks or value labels on the bars. This chart had neither: no values on the bars, and slanted country names Vision barely reads. Only one pair was left.
+
+The screenshot probe first said "figure found". The status bar, the side buttons and the page pill `33 / 100` were in the capture, and the pill happened to sit beside the source line as the second pair. Painting the overlays white reproduced the bug.
+
+The fix: a vertical **axis ladder** — four or more single-number fragments sharing an edge, evenly spaced, changing by a constant step — is enough on its own. Lowering the pair threshold would have turned two-column lists into figures. If OCR drops one tick, the ladder breaks and the old rule decides.
+
 ## 2026-11-10 — A Korean book suddenly said "Figure skipped" in an English voice
 
 A page with nothing but two bar charts was read as "Figure skipped." by an English male voice. The skip notice takes its language from the prose left after tables and figures are removed; here the chart titles sat inside the figure, the only other line was the page number, and empty text has no language — so the notice fell back to English. The reader then re-detected the page script as English and switched voices.
@@ -472,4 +482,5 @@ The cost is 6,500 steps and the discriminators' state. The next session asks for
 - 2026-11-10 — figure-only page announced in English and switched to an English voice; notice language now falls back to all page text, then the language being read
 - 2026-11-10 — figure label and title were read before "Figure skipped.": numbered captions and source lines now join the figure; unlabeled titles still read
 - 2026-11-10 — a pill under the page (pause, page, stop) while reading, and tapping a text line reads from that line (loaded pages only; margin taps behave as before)
+- 2026-11-10 — bar chart without value labels read tick by tick: one side-by-side pair only; an evenly stepped axis ladder now marks a figure, and the probe masks app overlays first
 - 2026-11-11 — saving every 500 steps on free Colab reached 20,500, but trash filled the 15 GB quota, uploads failed silently and the newest copy lived only in the trash until it was emptied: uploads now go through the Drive API with a size check before deleting (no trash), a free-space guard, and a generator-only resume path
