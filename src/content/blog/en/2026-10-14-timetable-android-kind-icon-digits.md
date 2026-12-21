@@ -1,6 +1,6 @@
 ---
 title: "The icon shrank, the digits inside it did not"
-date: 2026-10-14T10:25:00+09:00
+date: 2026-12-21T02:32:40+09:00
 app: "timetable"
 tags: ["devlog", "android", "design"]
 summary: "On Android, the 1 · 2 · 3 in SuperTimetable's period-axis icon spilled out of the icon. Every coordinate matched iOS. What differed was the unit behind the number 11."
@@ -35,3 +35,26 @@ The fix sizes the digits in drawing units: 11 × the icon's scale, taken as pixe
 ## Why it got through
 
 Side by side with the iOS code, nothing differs. Unit tests do not draw. In the slightly larger list icon it only looked "a bit big". A test now fails if an `sp` literal returns to this drawing, and ported drawings get compared against the original from an enlarged capture at their smallest size.
+
+## 2026-12-21 — This time the 40 lost its unit
+
+Two months later, porting eleven calendar changes from iOS, the same mistake came back. Open a calendar that ends at 18:00 in the evening and the current time sits in an "Outside" badge at the bottom of the axis. The lock button covered it, so iOS lifted the badge above the button and let it fade over 40 points as it scrolls away.
+
+![At 20:40 the Outside badge stands right above the lock button instead of behind it](/blog/timetable-android-kind-icon-digits/badge-lifted.png)
+
+The ported code said 40 too, but the Android axis works in pixels. At density 2.6 that is about 15dp, so the badge would nearly pop instead of fade. Every ported test passed, because the tests read 40 as pixels as well. The constant now has dp in its name, the drawing code converts it, and one test runs at a different density.
+
+### Truncated text does not say it was truncated
+
+The emulator showed one more. Tap an event that was moved to another day and the pill should name its original date. That date was exactly the part eaten by the ellipsis.
+
+![Before, the original date is cut off; after, "Original slot · 12/22" is fully visible](/blog/timetable-android-kind-icon-digits/pill-before-after.png)
+
+Code to fall back to a shorter line already existed. It asked `didOverflowWidth`, but ellipsized text has already been cut to fit by then, so the answer is always "no". The short line had never been shown. The question to ask is `isLineEllipsized(0)`.
+
+The function that builds the short line had a test; the condition that picks it did not. Only looking at the screen found it.
+
+## History
+
+- 2026-10-14 — digits in the period icon sized in drawing units
+- 2026-12-21 — badge fade distance in dp, the original date behind the ellipsis
