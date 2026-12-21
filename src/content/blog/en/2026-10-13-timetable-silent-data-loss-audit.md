@@ -1,6 +1,6 @@
 ---
 title: "How saved data disappears quietly — eleven holes from one audit"
-date: 2026-12-17T09:37:54+09:00
+date: 2026-12-21T13:48:27+09:00
 app: "timetable"
 tags: ["devlog", "data", "android"]
 summary: "A day spent reading the save-file path and the time/period switch in the timetable app turned up eleven ways user data could change or vanish. None crashed. Every one ended as a success."
@@ -164,6 +164,20 @@ The gap came after. With neither a database nor an old file, the app assumed a f
 
 I built the file state a power cut would leave rather than cutting power. An on-device upgrade is still to be done before release.
 
+## 2026-12-21 — two traps when Android moved to a database too
+
+When iOS moved to SQLite, the cross-platform audit called it "engine only, not applicable". That was wrong: the engine decides what survives a crash, a corrupt file or a restore. Android now uses the same tables and schema version.
+
+**The old file names stay, as mirrors.** Android Auto Backup and device transfer pick files by name, so a rename silently drops them from existing backups. `timetables.json` and `calendars.json` are rewritten after every database commit; the database itself is not backed up, because a backup taken mid-run can miss commits that live only in the WAL. A restored device gets the mirror and moves it in on first launch.
+
+**Platform SQLite deletes a corrupt database.** Without an error handler, `SQLiteDatabase.openDatabase` uses `DefaultDatabaseErrorHandler`, which deletes the file on corruption and reopens an empty one, with no exception. The JVM tests (sqlite-jdbc) cannot see this, so a no-op handler is now pinned by an emulator test that opens a garbage file and checks the bytes are still there.
+
+**Could not open is not corrupt.** On iOS, a database that failed to open for a non-corruption reason was moved aside before the next save and replaced with the mirror, which for calendars can lag 60 seconds. Both apps now retry the open, run on the mirror without touching files, reopen at save, and refuse to overwrite a database newer than what the screen started from.
+
+**A data-loss hold is state, not a notice.** Alarms are held while data is lost, but the hold was tied to a one-time notice: on the next launch it was gone and every calendar alarm was cancelled. iOS had no calendar hold at all. The hold is now a marker file, guarded by tests that launch twice.
+
+Install-over, backup restore and rollback have not been run by hand on a device yet.
+
 ## History
 
 - 2026-10-13 — save/load and kind-switch audit, eleven holes
@@ -172,3 +186,4 @@ I built the file state a power cut would leave rather than cutting power. An on-
 - 2026-10-13, night — Android port: kept copy instead of a mirror, marker file, one undo without grouping
 - 2026-11-20 — calendar database: no version backup or newer-app notice (second store), mirror moved to a file, shared file decoded once, calendar file times as ISO
 - 2026-12-17 — timetable database move reviewed: look for traces first, make the migrating write survive a power cut
+- 2026-12-21 — Android on SQLite too: old names kept as backup mirrors, the default handler deletes corrupt databases, an unopened database is not overwritten, the loss hold is state
