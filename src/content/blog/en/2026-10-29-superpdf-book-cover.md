@@ -1,6 +1,6 @@
 ---
 title: "Leave the app and it closes like a book; unfold the phone and the book opens"
-date: 2026-12-23T20:41:29+09:00
+date: 2026-12-23T21:05:55+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui", "design"]
 summary: "Come back after a while and a hardcover wearing your document's first page is closed over it; tap and the cover swings open, then pages riffle to where you were. On an unfolded iPhone Duo the bookshelf gets an inside cover on its left. The settings sheet now picks one or two columns from its own width."
@@ -60,9 +60,11 @@ The sheet now places the page the way the reader does, using the document's typi
 
 The tracing-paper sheet had two problems. A blurred first page under grey film read as a smudge on the folded screen, and it curled like paper when turned. No book cover bends like that.
 
-The cover is now the document's first page, sharp, with only a board finish on top: a hinge groove by the spine, a slanted light, an edge line. With no document open you get brown cloth with the app's name in gold foil.
+The cover is now the document's first page, sharp, with only a board finish on top: a hinge groove by the spine, a slanted light, an edge line. With no document open you get a matte white board that looks like the app icon: its five colour bars and the name in bold.
 
-![The cover with no document open: brown cloth, a double foil rule and the app's name](/blog/superpdf-book-cover/cover-cloth-foil.png)
+![The cover with no document open: a white board with the icon's five colour bars and the app's name](/blog/superpdf-book-cover/cover-icon-board.png)
+
+That cover changed twice the same day. Brown cloth with gold foil came first and read as dated. On the white board the bars were first drawn as thin 9pt lines and looked like underlines in body text, not a logo; they now keep the icon's own thickness, spacing and corners.
 
 | What | How |
 |---|---|
