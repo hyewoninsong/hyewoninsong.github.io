@@ -1,6 +1,6 @@
 ---
 title: "Swiping to turn the page drew a line instead — so reading and editing became two modes"
-date: 2026-12-23T21:00:22+09:00
+date: 2026-12-23T22:24:49+09:00
 app: "superpdf"
 tags: ["devlog", "gesture", "design"]
 summary: "With the pen or crop tool in hand, a sideways swipe drew a stroke instead of turning the page. Rather than guess intent from the gesture, a single button in the bottom-right corner now switches between reading and editing — and editing brings back the last tool you used."
@@ -176,11 +176,13 @@ That reverses two things described above. The row no longer grows out of the tog
 | Tool capsule | beside undo; on narrow windows the toggle moved up a row | centred between the circles and the toggle; scrolls sideways inside itself when it does not fit |
 | Cells | 40pt, faint background when selected | 44pt, selected cell is a filled accent circle with a white icon |
 | Transitions | detach from the toggle, collapse and slide | opacity only, 0.2s |
-| More and pen settings on narrow windows | popover | bottom sheet (wide windows keep the popover) |
+| Bar menus (page, view, read aloud, more) and pen settings on narrow windows | popover | bottom sheet (wide windows keep the popover) |
 
 **Each tool has its own settings row.** Underline: style, weight, colour. Pen: pen type, convert to text, colour. The text box had none and now gets two cells, font size and text colour, chosen before you tap the page.
 
 ![Text box settings row — ‹, font size 16, a black colour dot](/blog/superpdf-read-edit-toggle/chrome-phone-text.png)
+
+At first only More and pen settings became sheets, which left one bar where some buttons dropped a popover from the top and others raised a sheet from the bottom. Page, view and read aloud followed the same day. Search stays a popover: the keyboard comes up from below, so results belong at the top. The read-aloud transport pill was left alone — its cells were already the same size and it does not collide with the tool row.
 
 **Two things we did not copy.** The reference shows a single undo circle and tints the bar's background with the accent colour while editing. Both were built, looked at, and removed: redo stays visible next to undo, and the bar keeps its plain background. The checkmark toggle and the tool row already say you are editing.
 
@@ -197,3 +199,4 @@ Android changed in the same pass with the same numbers; below 600dp, More and pe
 - 2026-11-08 — reading row removed; eight-item right-hand bar (home, list, page, view, read aloud, search, more, edit) with row-menu drill-down popovers; the edit toggle is the last bar item (floating only on portrait iPhone)
 - 2026-11-08, evening — no arrows on the vertical bar so folded and unfolded match; the edit toggle floats bottom-right again (on the bar icons' column, level with the tool row); the tool row detaches from and merges into it
 - 2026-12-23 — tool row motion removed (opacity only); undo and redo as two circles bottom-left; capsule centred, scrolling inside when too wide; text box settings row; sheets on narrow windows
+- 2026-12-23, evening — page, view and read-aloud menus are bottom sheets on narrow windows too; search stays a popover
