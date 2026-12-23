@@ -1,6 +1,6 @@
 ---
 title: "SuperPDF reads the book aloud and turns the page when it's done"
-date: 2026-12-21T11:14:46+09:00
+date: 2026-12-23T21:08:00+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui"]
 summary: "One button reads from the current page and keeps going, page after page. Why it uses on-device voices rather than a cloud TTS, why the text never comes from the document on screen, and four on-device neural voices added side by side for testing."
@@ -462,6 +462,18 @@ Voice training runs on free Colab sessions stitched together. Each session spend
 
 The cost is 6,500 steps and the discriminators' state. The next session asks for two consents, Drive mount and account auth. Before emptying Drive trash, check the storage page for the newest set outside it.
 
+## 2026-12-23 — The table was skipped but "Table 3-1" and its title were read: the label sat at the column edge, not above the table
+
+On one page the voice read the label and the table's title, and only then said "Table skipped." The November rule should have taken both out with the table.
+
+One screenshot through the probe showed why. The table sat narrow and centred, at 24–74% of the page width. The label hugged the right edge of the text column, at 79–83%. The caption rule required the label to overlap the block horizontally, and these two did not touch. With no label, the title under it became an "unlabelled title" and was read as prose.
+
+The rule was written against a chart that filled the column, where a top-right label overlaps anyway, and the fixtures had only that layout.
+
+Now a numbered label counts when it overlaps the block, or when it lies within the block's column and stands alone on its row. The column is the horizontal extent of the lines that overlap the block. Distance, width and the three-lines-between limit are unchanged. Dropping the horizontal condition altogether lost: in a two-column paper, the next column's "Table 2" would attach to this column's figure and swallow the prose between.
+
+Same rule and same tests on iOS and Android.
+
 ## History
 
 - 2026-11-03 — read aloud with system voices, automatic page turns, scanned pages from OCR
@@ -484,3 +496,4 @@ The cost is 6,500 steps and the discriminators' state. The next session asks for
 - 2026-11-10 — a pill under the page (pause, page, stop) while reading, and tapping a text line reads from that line (loaded pages only; margin taps behave as before)
 - 2026-11-10 — bar chart without value labels read tick by tick: one side-by-side pair only; an evenly stepped axis ladder now marks a figure, and the probe masks app overlays first
 - 2026-11-11 — saving every 500 steps on free Colab reached 20,500, but trash filled the 15 GB quota, uploads failed silently and the newest copy lived only in the trash until it was emptied: uploads now go through the Drive API with a size check before deleting (no trash), a free-space guard, and a generator-only resume path
+- 2026-12-23 — table skipped but its column-edge label and title were read: the label did not overlap the narrow table; a label alone on its row within the column now counts (iOS and Android)
