@@ -1,6 +1,6 @@
 ---
 title: "Swiping to turn the page drew a line instead — so reading and editing became two modes"
-date: 2026-11-08T05:05:00+09:00
+date: 2026-12-23T21:00:22+09:00
 app: "superpdf"
 tags: ["devlog", "gesture", "design"]
 summary: "With the pen or crop tool in hand, a sideways swipe drew a stroke instead of turning the page. Rather than guess intent from the gesture, a single button in the bottom-right corner now switches between reading and editing — and editing brings back the last tool you used."
@@ -82,6 +82,8 @@ The capture checklist already said that text buttons and custom button styles do
 
 ## 2026-11-05 — the second row starts with its parent's icon, not `<`
 
+*2026-12-23: it is `‹` again — see the 12-23 section at the end.*
+
 Picking the underline tool turns the tool row into style · weight · colour; picking the pen turns it into pen · colour. Both started with a `<`, and the colour buttons look the same, so the row alone did not tell you whose colour you were changing.
 
 Now the leftmost button is the icon of the item you came from, shown lit: the underline icon in its current style with a colour bar, or the pen. Tapping it goes back up, and the tool stays on — the same icon that took you down takes you up.
@@ -136,6 +138,8 @@ Checked on the folded iPhone simulator and a portrait iPhone; the unfolded state
 
 ## 2026-11-08, evening — the edit toggle leaves the bar again, and the tool row grows out of it
 
+*2026-12-23: the detach-and-merge motion was removed; the toggle stays where it is — see the 12-23 section at the end.*
+
 Two device captures of that eight-item bar came back, folded and unfolded. The unfolded bar had `<` `#` `>` where the folded one had only `#` — and no edit toggle at all. Three asks: the bar must look the same folded or unfolded (the folded way), the edit button must sit at the very bottom right, and the tool row should detach from that button and merge back into it.
 
 **Same bar either way.** The unfolded screen is a regular-width size class, so the rule "add the arrows unless it's a portrait phone" put `<` `>` in. With ten items, the vertical bar — whose length is fixed by the screen height — overflowed, and iOS folded the trailing two (More and Edit) into a system `…`. That lone `…` at the bottom of the unfolded capture was the overflow menu, with Edit hidden inside it. The vertical bar now never shows arrows (swipe the page or tap an edge to turn), and adding a bar item means counting the unfolded bar too. Overflow is silent.
@@ -158,6 +162,32 @@ Measuring it was wrong once too: the tool capsule seemed to come from the left o
 
 What is left: for the first 0.1s of appearing, the folded blob starts about 40pt below the toggle and rises as it unfolds, while disappearing lands exactly on it. It still reads as coming from the toggle, so it stays. The unfolded iPhone cannot be unfolded in the simulator; the seven-item bar and the toggle's column need a device.
 
+## 2026-12-23 — the tool row no longer moves, it only fades; undo and redo are two circles bottom-left
+
+Ten screenshots of another note-taking app arrived, taken on a foldable's outer and inner screens, with "make ours laid out like this." Our structure was modelled on that app already, so four differences were left and two were picked: the look of edit mode, and adapting between folded and unfolded. One more line came with it: **drop the tool row's moving animation, fade in and out only.**
+
+That reverses two things described above. The row no longer grows out of the toggle; it fades in where it stands over 0.2 seconds. The drill-down no longer collapses into the chosen cell and slides left, and the settings row starts with `‹` again rather than its parent's icon. The morph took three attempts to get right, but on a row tapped dozens of times a day, waiting for it to finish is what you notice.
+
+![Editing on a portrait iPhone — undo and redo circles bottom-left, the tool capsule in the middle with underline selected as a filled blue circle and a clipped cell at its right edge, the blue checkmark on the right](/blog/superpdf-read-edit-toggle/chrome-phone-tools.png)
+
+| | Before | Now |
+|---|---|---|
+| Undo | a two-cell capsule glued to the tool row | two circles in the bottom-left corner (undo, redo) |
+| Tool capsule | beside undo; on narrow windows the toggle moved up a row | centred between the circles and the toggle; scrolls sideways inside itself when it does not fit |
+| Cells | 40pt, faint background when selected | 44pt, selected cell is a filled accent circle with a white icon |
+| Transitions | detach from the toggle, collapse and slide | opacity only, 0.2s |
+| More and pen settings on narrow windows | popover | bottom sheet (wide windows keep the popover) |
+
+**Each tool has its own settings row.** Underline: style, weight, colour. Pen: pen type, convert to text, colour. The text box had none and now gets two cells, font size and text colour, chosen before you tap the page.
+
+![Text box settings row — ‹, font size 16, a black colour dot](/blog/superpdf-read-edit-toggle/chrome-phone-text.png)
+
+**Two things we did not copy.** The reference shows a single undo circle and tints the bar's background with the accent colour while editing. Both were built, looked at, and removed: redo stays visible next to undo, and the bar keeps its plain background. The checkmark toggle and the tool row already say you are editing.
+
+The cost is width. With two circles, a portrait iPhone (402pt) leaves 204pt for the capsule, so about four of six tools show and the text box and photo cells need a swipe. Lifting the toggle a row to show all six — the previous approach — meant two baselines and one more row covering the page. The clipped cell at the capsule's edge is the hint that there is more.
+
+Android changed in the same pass with the same numbers; below 600dp, More and pen settings are bottom sheets. The unfolded iPhone still cannot be opened in the simulator and needs a device check.
+
 ## History
 
 - 2026-11-04 — reading and editing split, bottom-right toggle, last tool remembered
@@ -166,3 +196,4 @@ What is left: for the first 0.1s of appearing, the folded blob starts about 40pt
 - 2026-11-06 — the loading-state toolbar no longer raises an empty bottom bar on the folded iPhone
 - 2026-11-08 — reading row removed; eight-item right-hand bar (home, list, page, view, read aloud, search, more, edit) with row-menu drill-down popovers; the edit toggle is the last bar item (floating only on portrait iPhone)
 - 2026-11-08, evening — no arrows on the vertical bar so folded and unfolded match; the edit toggle floats bottom-right again (on the bar icons' column, level with the tool row); the tool row detaches from and merges into it
+- 2026-12-23 — tool row motion removed (opacity only); undo and redo as two circles bottom-left; capsule centred, scrolling inside when too wide; text box settings row; sheets on narrow windows
