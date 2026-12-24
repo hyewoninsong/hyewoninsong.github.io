@@ -1,6 +1,6 @@
 ---
 title: "Leave the app and it closes like a book; unfold the phone and the book opens"
-date: 2026-12-23T21:05:55+09:00
+date: 2026-12-24T03:52:42+09:00
 app: "superpdf"
 tags: ["devlog", "swiftui", "design"]
 summary: "Come back after a while and a hardcover wearing your document's first page is closed over it; tap and the cover swings open, then pages riffle to where you were. On an unfolded iPhone Duo the bookshelf gets an inside cover on its left. The settings sheet now picks one or two columns from its own width."
@@ -77,3 +77,15 @@ This also settles October's dilemma: nothing jumps after the turn, because the p
 Leaves were rigid at first and looked like a row of doors. Each page is now cut into fourteen vertical strips with their own angles; the spine side leads and the fore edge trails by up to 82°. Per-strip `rotation3DEffect` gives every strip its own vanishing point and the seams open, so cover, edge and strips are all projected from one eye and placed with `projectionEffect`. Android does the same with `Matrix.setPolyToPoly` and `drawBitmapMesh`, from the same numbers.
 
 Not yet seen on a real device: frame rate, the drag-to-open feel, sepia and night paper.
+
+## 2026-12-24 — The page you land on already has your marks
+
+A screen recording came back the day after the hardcover shipped to a device. The cover opens, the pages riffle, your page lies open, and the highlights and text boxes on it are missing. A beat later they pop in with the buttons, as if the ink appeared after the book was opened.
+
+Marks in this app never go into the PDF; the reading view draws them as a layer over the page image. The page under the cover was the PDF page alone, so the marks only showed once the cover faded out over the real screen.
+
+The cover does not draw marks itself now. It puts the reading view's own mark layer over the landing page and asks the reading view for that page's marks, palette and paper tone when it is shown, so an underline drawn just before leaving is there too. Android calls the same drawing functions its reader page uses.
+
+Two alternatives lost. Baking the marks into the cover's page image means two drawing paths, and any difference in a text box font or a hand-drawn wobble makes the marks shift as the cover lifts. Punching a hole to show the real screen underneath brings the marks for free, but the toolbar and page-number pill show through under the turning pages.
+
+The riffling leaves stay bare: each is on screen for 0.42s and is bent as a strip mesh. Checked frame by frame on the simulator and emulator; a real device comes with the next build.
