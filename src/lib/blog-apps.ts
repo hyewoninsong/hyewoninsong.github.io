@@ -35,6 +35,8 @@ export const BLOG_APPS: BlogAppMeta[] = [
   { key: 'supertimers', name: 'SuperTimers' },
   // Godot 로 만드는 게임. 스토어 출시 전이라 소개 페이지(appSlug)가 없다.
   { key: 'voxel-roguelike', name: 'Voxel Roguelike' },
+  // 종이 · 악보를 찍어 펴 주는 스캐너. 테스트 배포 단계라 소개 페이지(appSlug)가 없다.
+  { key: 'superscanner', name: 'SuperScanner' },
 ];
 
 const BY_KEY = new Map(BLOG_APPS.map((app) => [app.key, app]));
