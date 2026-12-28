@@ -1,6 +1,6 @@
 ---
 title: "The Clean switch judges blobs, not pixels — five steps drawn on a real page, and a sentence in our docs that turned out wrong"
-date: 2026-12-28T20:49:42+09:00
+date: 2026-12-28T21:17:20+09:00
 app: "superscanner"
 tags: ["devlog", "data"]
 summary: "How SuperScanner's Clean switch erases stains while keeping the thin end of a slur, drawn step by step on a photo of sheet music. Drawing it also showed that a claim in our own notes, that Clean leaves black-and-white strokes pixel-identical, was never true."
@@ -66,8 +66,29 @@ Today's figure in that table is 101.4%, not 100. Our decision note said strokes 
 
 The cause is order. Paper in a photo measures about 0.96, not 1. Clean pushes paper outside the rim to 1. Black-and-white then sharpens strokes against the average of their surroundings, taken four pixels out, wider than the two-pixel rim. Brighter surroundings make a darker edge. 28% of stroke pixels changed, by about 9 levels of 255.
 
-Clean never touches a stroke. It changed what is around the stroke, and the next step looks around. The synthetic test pages have paper that is exactly white, so the difference could not show there. Building the commit that introduced the sentence gives the same numbers: it was written without being measured.
+Clean never touches a stroke. It changed what is around the stroke, and the next step looks around. The tests only checked that thin strokes mostly survive, never that the two results match. Building the commit that introduced the sentence gives the same numbers: it was written without being measured.
 
 ## Where it stands
 
-No code changed. The difference is one grey step at the edge, and nowhere we looked did strokes thicken or merge. Pushing paper after the sharpening would make the two identical, but it changes how saved scans look, so we corrected the note and recorded the numbers. The six pages of this book also have almost no show-through: the most Clean erased on any of them was 0.15% of the page. Thin paper with heavy show-through is the next thing to photograph.
+At first we left the code and corrected the note: the difference is one grey step at the edge, and nowhere we looked did strokes thicken or merge. Later the same day we changed the order after all (below). The six pages of this book also have almost no show-through: the most Clean erased on any of them was 0.15% of the page. Thin paper with heavy show-through is the next thing to photograph.
+
+## 2026-12-28 — Black-and-white now draws first, and Clean erases last
+
+We had left it alone because we had not measured whether a stain near a stroke would leave a trace. On a second look that worry does not hold: if black-and-white draws the untouched page, every pixel that survives is black-and-white's own pixel. Nothing new can appear.
+
+So under black-and-white, Clean only decides which pixels are strokes. Black-and-white finishes its blur, sharpening, cut and dust removal, and then everything outside strokes and their rim is written white. Whitening right after the sharpening was the other option, but it changes dust removal: a small stroke that survived as part of a larger grey blob could become an isolated speck and be erased.
+
+| Six Chopin pages | Before | After |
+|---|---|---|
+| Pixels unlike black-and-white (per page) | 95,067–140,599 | 14–129 |
+| Of those, where ink remains | nearly all | 0 |
+| Ink against black-and-white (one page) | +1.4% | −0.003% |
+
+The remaining 14–129 pixels are what Clean erased. The black-and-white cut already removes most faint things, so that is all Clean adds there.
+
+This time "identical" went in as a test rather than a sentence: wherever cleaned black-and-white has ink, it must be black-and-white's pixel. Run against the old code, the check fails on 14,040 pixels. The difference had been there on the synthetic test page too. The first version of this post said it could not show there because the paper was exactly white. That sentence was not measured either.
+
+## History
+
+- 2026-12-28: Drew the five steps of Clean and measured that it was not pixel-identical under black-and-white.
+- 2026-12-28: Changed the order so black-and-white draws first and Clean erases last, guarded by a test.
