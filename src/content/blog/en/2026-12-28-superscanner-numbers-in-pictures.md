@@ -71,6 +71,30 @@ A step is kept only if the redrawn page measures more than 5% and 0.02 spaces st
 
 Most of the 80 were carried over from a prototype script. That does not make them wrong; it means nobody can say yet whether they are overfit.
 
+## The six pages in one table
+
+Each page has fourteen pictures in step order; click one to open it large. The table under each picture says what every number looks for, the value on that page and the verdict. The marks come from a copy of the core with dump code added; the decision logic was not touched. Collected per page:
+
+| Page | Staff space | Line thickness ÷ space (limit 0.39) | Staff lines (5 or more) | Length covered (2.5 or more) | Typical line's wander (spaces), start → end |
+|---|---|---|---|---|---|
+| 92 | 14px | 0.167 | 55 | 43.7 | 1.51 → 0.09 |
+| 91 | 14px | 0.182 | 57 | 43.4 | 1.11 → 0.07 |
+| 90 | 14px | 0.190 | 58 | 45.4 | 1.38 → 0.08 |
+| 89 | 14px | 0.180 | 59 | 50.3 | 2.80 → 0.10 |
+| 88 | 14px | 0.181 | 71 | 56.2 | 1.07 → 0.10 |
+| 87 | 14px | 0.166 | 54 | 43.6 | 1.46 → 0.07 |
+
+| Page | Vertical strokes (30 or more) | Mean lean | Print level | Specks removed | Verdicts |
+|---|---|---|---|---|---|
+| 92 | 134 | 0.0149 | 1.00 | 65 | Round 1 level kept, round 1 upright kept, round 2 level kept, round 2 upright kept |
+| 91 | 99 | 0.0172 | 1.00 | 16 | Round 1 level kept, round 1 upright kept, round 2 level kept, round 2 upright kept |
+| 90 | 143 | 0.0206 | 1.00 | 35 | Round 1 level kept, round 1 upright kept, round 2 level kept, round 2 upright kept |
+| 89 | 179 | 0.0208 | 1.00 | 30 | Round 1 level kept, round 1 upright kept, round 2 level kept, round 2 upright kept |
+| 88 | 160 | 0.0159 | 1.00 | 46 | Round 1 level kept, round 1 upright kept, round 2 level kept, **round 2 upright dropped** |
+| 87 | 117 | 0.0182 | 1.00 | 19 | Round 1 level kept, round 1 upright kept, round 2 level kept, round 2 upright kept |
+
+All six are the same book under the same light. The staff space is 14px and the print level 1.00 on every page, so these photos cannot test the thresholds on those two numbers.
+
 ## The other five pages
 
 Page 88 is the only one where a step (round-2 uprighting) was dropped.

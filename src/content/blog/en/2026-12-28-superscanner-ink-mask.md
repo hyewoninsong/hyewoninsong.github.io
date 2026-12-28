@@ -8,6 +8,37 @@ summary: "Before the scanner can straighten a curved page of music it has to dec
 
 To flatten a curved page of sheet music, SuperScanner follows the staff lines and note stems. Before it can follow anything it has to decide, for every pixel, whether it is ink or paper. That step has four numbers in it: the brightest 10%, a 3×3 neighbourhood, the darkest 1/200, and 0.3. The [previous post](/en/blog/2026-12-28-superscanner-numbers-in-pictures/) gave this step one line. This one takes it apart, and records a change we tried and dropped.
 
+## Five rows of numbers make up this step
+
+We already had a set of pictures of six Chopin étude pages, with what each correction step found drawn onto the photo. This is step two for page 92: on the left a part of the grey trace image at 3×, on the right the pixels judged to be ink.
+
+[![Page 92. Ink mask: part of the grey trace image at 3×, the pixels judged to be ink, and the table of five numbers below](/blog/superscanner-numbers-in-pictures/p92-02-ink.jpg)](/blog/superscanner-numbers-in-pictures/p92-02-ink.jpg)
+
+The table under the picture is the whole step. In English:
+
+| Number | What it looks for | Value on page 92 | Verdict |
+|---|---|---|---|
+| Block max(8, shorter side/40) | The size of the block paper brightness is read from | 42px (image 1686×2400) | - |
+| The brightest 10% | That block's paper brightness. In shadow, the paper at that spot is still the reference | Per block | - |
+| The darkest 1/200 | How dark this page's print is (black print = 1) | Print level 1.00 | Black print |
+| 0.3 (floor) | Below this print level the page counts as blank | 1.00 ≥ 0.3 | Pass |
+| 0.3 × print level | This much darker than paper is ink | Pixels over 30% darker than paper. 10.9% of the page is ink | - |
+
+The marks were drawn from a copy of the core with dump code added. The decision logic was not touched.
+
+The six pages side by side:
+
+| Page | Trace image | Block | Print level | Pixels judged ink |
+|---|---|---|---|---|
+| 92 | 1686×2400 | 42px | 1.00 | 10.9% |
+| 91 | 1709×2400 | 42px | 1.00 | 11.4% |
+| 90 | 1690×2400 | 42px | 1.00 | 12.3% |
+| 89 | 1693×2400 | 42px | 1.00 | 12.3% |
+| 88 | 1699×2400 | 42px | 1.00 | 13.8% |
+| 87 | 1717×2400 | 42px | 1.00 | 11.1% |
+
+All six are the same book under the same light. The block is 42px on every page, the print level 1.00, the staff space 14px. So these six never exercise rows three and four: the cut moving for faint print, and the floor that calls a page blank. That is why the sections below use other photos and lowered contrast. The same picture for the other five pages is at the end.
+
 ## Ink is a pixel more than 30% darker than the paper around it
 
 A single brightness cut does not work. An open book is darker toward the spine, and a hand or the phone throws a shadow. Paper in shadow is often as dark as ink in the light. So the scanner first estimates how bright the paper is at every spot, then divides.
@@ -132,6 +163,40 @@ In this strip dark pixels really did drop out of the ink: 1,425 of 131,827. They
 [![The narrowest strip. The dark pixels that dropped out, in red, run along the shadow of the book's spine, not the notes](/blog/superscanner-ink-mask/narrow-strip-holes.png)](/blog/superscanner-ink-mask/narrow-strip-holes.png)
 
 1,336 of them lie along the shadow line of the spine. With 8px blocks the paper value follows that thin shadow down and calls it paper, which is closer to right than wrong.
+
+## The same picture for the other five pages
+
+Block 42px, print level 1.00 and the pass verdict are the same on all five. Only the share of ink differs.
+
+### Page 91
+
+Trace image 1709×2400, 11.4% of the page is ink.
+
+[![Page 91. Ink mask: the grey trace image, the pixels judged to be ink, and the table of five numbers](/blog/superscanner-numbers-in-pictures/p91-02-ink.jpg)](/blog/superscanner-numbers-in-pictures/p91-02-ink.jpg)
+
+### Page 90
+
+Trace image 1690×2400, 12.3% of the page is ink.
+
+[![Page 90. Ink mask: the grey trace image, the pixels judged to be ink, and the table of five numbers](/blog/superscanner-numbers-in-pictures/p90-02-ink.jpg)](/blog/superscanner-numbers-in-pictures/p90-02-ink.jpg)
+
+### Page 89
+
+Trace image 1693×2400, 12.3% of the page is ink.
+
+[![Page 89. Ink mask: the grey trace image, the pixels judged to be ink, and the table of five numbers](/blog/superscanner-numbers-in-pictures/p89-02-ink.jpg)](/blog/superscanner-numbers-in-pictures/p89-02-ink.jpg)
+
+### Page 88
+
+Trace image 1699×2400, 13.8% of the page is ink.
+
+[![Page 88. Ink mask: the grey trace image, the pixels judged to be ink, and the table of five numbers](/blog/superscanner-numbers-in-pictures/p88-02-ink.jpg)](/blog/superscanner-numbers-in-pictures/p88-02-ink.jpg)
+
+### Page 87
+
+Trace image 1717×2400, 11.1% of the page is ink.
+
+[![Page 87. Ink mask: the grey trace image, the pixels judged to be ink, and the table of five numbers](/blog/superscanner-numbers-in-pictures/p87-02-ink.jpg)](/blog/superscanner-numbers-in-pictures/p87-02-ink.jpg)
 
 ## Where it stands
 
