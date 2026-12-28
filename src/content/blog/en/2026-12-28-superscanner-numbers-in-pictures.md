@@ -54,7 +54,7 @@ A step is kept only if the redrawn page measures more than 5% and 0.02 spaces st
 
 ## What only showed up once drawn
 
-- **A treble clef was counted as a stem**, leaning +0.115. A later outlier filter hid it from the result.
+- **A treble clef was counted as a stem**, leaning +0.115. A later step drops strokes that lean unlike their neighbours, but it only compares when four strokes are nearby. This one had too few, so it was not dropped and went into the correction. I first wrote that the step caught it; measured, two strokes in three had too few neighbours and passed unchecked. The core now compares those against the whole page.
 - **10–24 line candidates are rejected per page**, by the neighbour rule, not by the thickness cut. Real text measures 0.28–0.30 and passes the 0.39 cut.
 - **Six photos never exercised several thresholds.** The staff space was 14 px on all six, so the enlarge step never ran; print level was 1.00 on all six.
 
