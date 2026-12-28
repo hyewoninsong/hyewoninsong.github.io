@@ -71,7 +71,7 @@ On 36 pictures (21 scores at three sizes, 15 pages of printed text), one more pa
 
 ## 14px is a floor, and the cap is elsewhere
 
-Pages are enlarged up to 14px and never shrunk. The limit that bites is the size cap: the working picture is at most 4096px long, 1.7 times the first one, so a space under 8.2px on the first picture cannot reach 14px.
+Pages are enlarged up to 14px and never shrunk. The limit that bites is the size cap. When this was written the working picture was at most 4096px long, 1.7 times the first one, so a space under 8.2px on the first picture could not reach 14px. The cap now comes from memory measured on each device (2400–6144px, see [reading photos at full size](/en/blog/2026-12-28-superscanner-photo-size-device-limit/)).
 
 [![Space on the first picture against space on the traced picture: raised to 14px from 8.2px up, short of it below](/blog/superscanner-staff-space/grow-and-cap.png)](/blog/superscanner-staff-space/grow-and-cap.png)
 
