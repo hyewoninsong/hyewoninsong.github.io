@@ -93,6 +93,8 @@ Each page has fourteen pictures in step order; click one to open it large. The t
 | 88 | 160 | 0.0159 | 1.00 | 46 | Round 1 level kept, round 1 upright kept, round 2 level kept, **round 2 upright dropped** |
 | 87 | 117 | 0.0182 | 1.00 | 19 | Round 1 level kept, round 1 upright kept, round 2 level kept, round 2 upright kept |
 
+About half of the "specks removed" were not dust but the dots of an 8va line. That was found after these figures were drawn, and the filter now keeps blobs that are black inside: [half of what was removed as dust was a dotted line](/en/blog/2026-12-28-superscanner-bw-specks/). The figure 13s below show the filter before that fix.
+
 All six are the same book under the same light. The staff space is 14px and the print level 1.00 on every page, so these photos cannot test the thresholds on those two numbers.
 
 ## The other five pages
