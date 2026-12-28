@@ -1,6 +1,6 @@
 ---
 title: "Why levelling runs only twice — run until it stops improving, and what is left after two rounds is one pixel"
-date: 2026-12-28T18:35:17+09:00
+date: 2026-12-28T19:40:00+09:00
 app: "superscanner"
 tags: ["devlog", "image-processing"]
 summary: "The scanner flattens a bent score by trying a correction, measuring again and keeping it only if the page got straighter, at most twice. This post walks through one round on a real photo, then lifts the cap to ten rounds on six pages. After two rounds the typical staff line strays by one pixel, and the extra rounds do not hold up when scored by a second, independent tracer."
@@ -99,3 +99,37 @@ Even against the guide lines I could not say which is straighter.
 ## Where it stands
 
 No code changed; the measurement went into a decision record. Three things were not measured. The six pages come from one book, the same photos the thresholds were tuned on. The second tracer has an error of its own that I did not size, so differences around 0.04 spaces were not read either way. And all six pages were traced at 14px per staff space; a score photographed larger has a smaller one-pixel floor. A photo that still shows more than 0.2 spaces after two rounds is what would reopen this.
+
+## 2026-12-28 — Not level twice then upright twice: the steps alternate
+
+"At most twice" can be read as levelling twice and then setting the stems upright twice. The real order is level, upright, level, upright. Someone asked whether alternating would work better than doing each kind in a block; it already alternates, so I measured what the order is worth.
+
+[![Page 92 at the start and after each of the four steps. Top row: staff lines coloured by slope. Bottom row: upright strokes coloured by the side they lean to, with the typical bend and the lean written under each state](/blog/superscanner-level-rounds/12-alternate-steps.jpg)](/blog/superscanner-level-rounds/12-alternate-steps.jpg)
+
+All four steps were kept on page 92. Levelling took the typical line from 1.509 to 0.199 spaces, then the upright step took the strokes' lean from 0.86° to 0.53°. Round 2 does the same to what is left: 0.189 to 0.085 spaces, 0.55° to 0.50°.
+
+The grey numbers are the reason for alternating. The upright step only pushes sideways, yet tracing the staff lines again afterwards reads 0.189 spaces where levelling had left 0.199. Each step slightly changes the picture the other one measures, and in alternating order the next step always starts from a fresh reading.
+
+### Reordering the same four steps stays inside the noise
+
+I ran the six pages with the steps reordered and scored the results with the second tracer.
+
+[![Three bar charts comparing the two orders on six pages and their mean: typical bend, worst bend and the lean of long strokes. Pages go either way and the means are nearly equal](/blog/superscanner-level-rounds/13-order.jpg)](/blog/superscanner-level-rounds/13-order.jpg)
+
+| Order | Typical line | Worst lines | Long strokes | Time |
+|---|---|---|---|---|
+| level → upright → level → upright (now) | 0.172 | 0.652 | 0.088° | 0.85 s |
+| level → level → upright → upright | 0.173 | 0.693 | 0.093° | 0.85 s |
+| upright → level → upright → level | 0.170 | 0.713 | 0.099° | 0.85 s |
+| upright → upright → level → level | 0.197 | 0.755 | 0.096° | 0.84 s |
+
+Time is the same: a step costs one redraw and one re-measure, so the cost comes from the number of steps, not their order. The results do not separate either. The current order and the blocked one differ by 0.001 spaces on the typical line and 0.04 on the worst lines, and single pages go both ways. That is the size of difference the earlier experiment declined to read, and I leave it unread here too.
+
+### What alternating buys is the stopping rule
+
+The numbers do not pick an order, so the code stays as it is. What alternating does give is structure: level and upright form one round, so a single rule, "stop after a round that keeps nothing", ends the work, and a flat page pays for two steps only. In blocks, each kind would need its own stopping rule, and no levelling step would follow either upright step to pick up what it moved. Alternating, at least the first one is followed.
+
+## History
+
+- 2026-12-28 — Lifted the round cap to ten on six pages; the cap stays at two
+- 2026-12-28 — Showed the order of the four steps (level, upright, level, upright) and compared three other orders
