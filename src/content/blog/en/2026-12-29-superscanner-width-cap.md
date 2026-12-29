@@ -1,9 +1,9 @@
 ---
 title: "Is the 4% cap that keeps notes from being squeezed fitted to one book? Measured again on 63 unseen scores"
-date: 2026-12-29T09:55:03+09:00
+date: 2026-12-29T12:19:22+09:00
 app: "superscanner"
 tags: ["devlog", "data"]
-summary: "Our score scanner stands note stems upright, and that correction once squeezed notes sideways. A cap of 4% on how much it may change widths fixed it — on six pages of one Chopin book. We swept the cap over eight settings on 63 scores it had never seen. The value stays; one sentence in our docs turned out to be wrong. Twelve figures."
+summary: "Our score scanner stands note stems upright, and that correction once squeezed notes sideways. A cap of 4% on how much it may change widths fixed it — on six pages of one Chopin book. We swept the cap over eight settings on 63 scores it had never seen. The value stays, but the limit now applies to the whole map instead of to each round — and the same limit on heights was tried and left out. Fourteen figures."
 ---
 
 The scanner that flattens photographed sheet music has one guard against notes coming out squeezed sideways: the step that stands stems upright may not change widths by more than 4%. That number was chosen while looking at six pages of one book of Chopin études. We swept it on 63 scores it had never seen to find out whether it only fits that book. The value stays at 4%. What changed is a sentence in our own documentation that said the step "does not change widths" — it does.
@@ -84,12 +84,31 @@ Looking for why, we found the wrong sentence. With the cap at 4%, some places in
 
 [![Largest width change per page with the cap at 4%: Chopin pages up to 6.1%, fanned photos 6.3% to 9.1%](/blog/superscanner-width-cap/11-two-rounds.jpg)](/blog/superscanner-width-cap/11-two-rounds.jpg)
 
-Straightening runs at most twice, and the cap applies to each round's fresh map. When both rounds are kept, their rates of change add up — to exactly 8.0% when we summed the two maps. That is also why the fanned pages were not held back: two rounds shared the work. A limit placed inside a loop is a limit on one pass; the number written in the docs should have been measured on the finished result.
+Straightening runs at most twice, and the cap applies to each round's fresh map. When both rounds are kept, their rates of change add up — to exactly 8.0% when we summed the two maps. We first took that stacking to be why the fanned pages were not held back; measured later, it was not — they stand just as well without it. A limit placed inside a loop is a limit on one pass; the number written in the docs should have been measured on the finished result.
 
 ## Verdict: it does no harm, but the evidence that it helps is still one book
 
 [![Five questions and their verdicts](/blog/superscanner-width-cap/12-verdict.jpg)](/blog/superscanner-width-cap/12-verdict.jpg)
 
-The usual face of overfitting — good on the pictures you looked at, worse on others — did not show. The value is not sensitive and it does not block real lean. So 4% stays, and the docs now say "4% a round, up to 8% when two rounds stack". Capping the two rounds together would match the name, but it would take straightening away from fanned pages, and the stacked value on the Chopin pages (6.1%) is far from the squeeze that is visible (13–16%).
+The usual face of overfitting — good on the pictures you looked at, worse on others — did not show. The value is not sensitive and it does not block real lean. So 4% stays, and the docs now say "4% a round, up to 8% when two rounds stack". At first only the docs changed: we assumed capping the two rounds together would take straightening away from fanned pages. That was a guess, not a measurement. Measured the same day, it turned out wrong, and the code changed — see the section below.
 
 The heavier caveat: the cap actually changed the outcome on four of the six Chopin pages, and on only four of the 63 — in two of those the capped result changed more, not less. The case that needs the cap is a real book photo with non-stem strokes left at the edge, and so far that comes from a single book. Simulated photos can only say "it does no harm". When photos of another book turn up, the same table gets run again.
+
+## 2026-12-29 — The limit now applies to the whole map; heights get none
+
+"4% a round" became "4% for the whole map". The cap left the place where one round's map is made and is applied to the accumulated map every time a round changes it.
+
+[![Largest width change on seven real photos. Pages that read 6.1% and 5.7% with a per-round cap read 3.1% and 3.3% with the cap on the whole map](/blog/superscanner-width-cap/13-whole-map.jpg)](/blog/superscanner-width-cap/13-whole-map.jpg)
+
+On seven real photos the largest width change went from 6.1% to 4.2% (the excess over 4% is the measuring eye's own error). On 77 simulated photos — the earlier 63 plus 14 with a harsher fan — the worst went from 10.4% to 5.2%, while mean lean (0.144° to 0.143°) and the error against the right answer (3.45px to 3.43px) did not move, fanned pages included. Most of straightening is leaning the page as a whole, which changes no widths. The cost: on two pages the second round is now discarded as "no real gain", and their lean went from about 0.08° to 0.11°.
+
+Levelling the staff lines has the same structure, with heights in place of widths, and had no cap. We tried one.
+
+[![A height cap at none, 8, 6, 4, 3%: largest height change and how far staff lines still bend. One page jumps from 0.24 to 1.05 staff spaces at 4%](/blog/superscanner-width-cap/14-height-cap.jpg)](/blog/superscanner-width-cap/14-height-cap.jpg)
+
+It went the other way. One page changes heights by 8%, and capping that at 4% left its staff lines bent by more than a staff space: the 8% was the correction, not a squeeze. A loose 8% cap reduced nothing and nudged nine simulated pages. So heights get no cap. The difference is the quality of the evidence: stems are sparse and mixed with strokes that are not stems; staff lines cover the page densely and evenly.
+
+## History
+
+- 2026-12-29 — Swept the 4% cap over eight settings on 63 unseen scores. Value kept; docs corrected.
+- 2026-12-29 — Moved the cap from each round to the whole map. No cap on heights.
