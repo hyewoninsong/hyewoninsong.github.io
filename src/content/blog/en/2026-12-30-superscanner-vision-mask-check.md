@@ -1,6 +1,6 @@
 ---
 title: "Vision's page mask was right and its four corners were wrong — why the live outline cut the page diagonally"
-date: 2026-12-30T10:43:36+09:00
+date: 2026-12-30T13:18:59+09:00
 app: "superscanner"
 tags: ["devlog", "image-processing"]
 summary: "Pointing the scanner at an open workbook, the live outline lost the corner at the fold and cut the page diagonally. It looked like dark and bright areas were dropping out of the page, but the mask Apple Vision returns with its corners covered the whole page. The corners are now checked against that mask. Three open segmentation models were measured on the same scene."
@@ -22,7 +22,7 @@ The first corners on iOS come from `VNDetectDocumentSegmentationRequest`. Beside
 
 [![The same frame. Left: Vision's mask covers the whole page. Right: Vision's four corners cut it diagonally](/blog/superscanner-vision-mask-check/mask-vs-corners.png)](/blog/superscanner-vision-mask-check/mask-vs-corners.png)
 
-Green is the mask's edge, orange the corners from the same request. The mask took both the dark fold and the bright bottom as page. The step that failed was getting four corners out of the mask: a small notch in the mask's edge, where a blue band meets the fold, was picked as a corner. Confidence was 0.74–0.78, above the 0.5 bar. That number describes the mask, not the corners.
+Green is the mask's edge, orange the corners from the same request. The mask took both the dark fold and the bright bottom as page. The step that failed was getting four corners out of the mask: the wrong corner sits on the mask's side at the fold, at a slight bend. How Vision picks corners from its mask is not documented, so why there is unknown. Confidence was 0.74–0.78, above the 0.5 bar. That number describes the mask, not the corners.
 
 ## Redraw only when the corners keep less than 90% of the mask
 
@@ -32,7 +32,33 @@ Green is the mask's edge, orange the corners from the same request. The mask too
 | Shape check | both apps, live outline | A quadrilateral whose facing sides differ by more than 0.7× is dropped for that frame |
 | Median of three | both apps, live outline | The outline draws the median of the last three finds |
 
+First, count how much of the mask Vision's quadrilateral keeps. Red is the page it left out: 77% and 79% kept on these two frames, against 93% or more on frames Vision got right. The bar is 90%.
+
+[![Two frames with the part of the mask outside Vision's quadrilateral in red. It keeps 77% and 79%](/blog/superscanner-vision-mask-check/kept-share.png)](/blog/superscanner-vision-mask-check/kept-share.png)
+
+## The new quadrilateral is a convex hull with sides dropped one at a time
+
+No new code draws it. The app's old bright-blob page finder runs on the mask as if it were a picture. Two steps.
+
+A convex hull goes around the mask's edge, like a rubber band: dents are skipped, and corners remain only where the mask bends outward.
+
+[![Green is the mask's edge, white the hull around it. Right: the bottom-left corner enlarged, with Vision's corner in orange](/blog/superscanner-vision-mask-check/hull.png)](/blog/superscanner-vision-mask-check/hull.png)
+
+Then sides are dropped until four are left. Dropping a side and extending its two neighbours until they meet adds a small triangle of area; each time, the side whose triangle is smallest goes. This hull started with 19.
+
+[![The hull with 19 corners, and reduced to 8](/blog/superscanner-vision-mask-check/drop-sides-1.png)](/blog/superscanner-vision-mask-check/drop-sides-1.png)
+
+[![Reduced to 6, and the final 4](/blog/superscanner-vision-mask-check/drop-sides-2.png)](/blog/superscanner-vision-mask-check/drop-sides-2.png)
+
+Short sides around the rounded corners and shallow bends along the long sides go first. The bend Vision chose as a corner goes too, because removing it costs almost no area.
+
+The method only ever adds area, so it cannot cut the page. When it is wrong, it takes in too much.
+
+## 35 cut frames became none
+
 [![Left: Vision's orange quadrilateral cuts the page and the green one goes around it. Right: a frame Vision got right, left untouched](/blog/superscanner-vision-mask-check/checked-corners.png)](/blog/superscanner-vision-mask-check/checked-corners.png)
+
+[![The second frame. Left: Vision's corners cut the page. Right: the checked corners go around it](/blog/superscanner-vision-mask-check/second-frame.png)](/blog/superscanner-vision-mask-check/second-frame.png)
 
 Eight scenes (the two workbook frames and six score-book photos Vision had got right), each jittered into 20 preview frames. A frame is wrong when its worst corner is more than 5% of the frame's height off.
 
@@ -43,11 +69,31 @@ Eight scenes (the two workbook frames and six score-book photos Vision had got r
 | Six score-book photos | 24 | 24 | 19 |
 | All 160 | 59 | 24 | 19 |
 
+Eight of the jittered frames from each workbook scene. Where orange cuts the page, green goes around it; where Vision was right, they coincide.
+
+[![Eight jittered versions of the first frame. Orange is Vision's corners, green the checked ones](/blog/superscanner-vision-mask-check/shaken-1.png)](/blog/superscanner-vision-mask-check/shaken-1.png)
+
+[![Eight jittered versions of the second frame. On two of them Vision was right and the lines coincide](/blog/superscanner-vision-mask-check/shaken-2.png)](/blog/superscanner-vision-mask-check/shaken-2.png)
+
+## Two more nets on the live outline
+
+The shape check compares facing sides. A page's facing sides are similar from any angle; a quadrilateral that cuts the page has one side about half the other. Left is 0.56, the checked one on the right 0.87. Below 0.7 the frame counts as not found.
+
+[![Facing sides of the cut quadrilateral are in a ratio of 0.56; the checked one, 0.87](/blog/superscanner-vision-mask-check/shape-check.png)](/blog/superscanner-vision-mask-check/shape-check.png)
+
+The median of three removes a single jump. Three score-book frames in a row: the second jumps onto the facing page, but what is drawn on the third (green) is the median of the three.
+
+[![Three frames in a row and the median drawn on the third. Only the second jumped onto the facing page](/blog/superscanner-vision-mask-check/median-of-three.png)](/blog/superscanner-vision-mask-check/median-of-three.png)
+
 ## What lost
 
 - **Checking against the edge map**, the original plan: on these frames the app's own edge finder could not see the bottom side on the white desk, so it had no side to offer.
 - **Always redrawing from the mask**: the same on the workbook, worse on the score book (36 wrong against Vision's 24 of 120). A hull wraps every bump of the mask.
 - **The shape check alone**: it dropped 31 of 34 cut quadrilaterals and no good one, but it only discards. On Android, which has no mask, it is the only net.
+
+[![A score-book frame Vision got right. Left: Vision's corners keep 93% of the mask. Right: the quadrilateral redrawn from the mask runs onto the facing page](/blog/superscanner-vision-mask-check/always-redraw-worse.png)](/blog/superscanner-vision-mask-check/always-redraw-worse.png)
+
+Always redrawing, on a frame Vision got right: the mask (green) holds a little of the facing page, so the hull quadrilateral (white) runs down onto it. Vision's corners keep 93% of the mask, so the check leaves this frame alone.
 
 ## Other mask models did worse than Vision's mask
 

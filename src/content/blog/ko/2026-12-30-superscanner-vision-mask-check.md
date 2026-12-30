@@ -1,6 +1,6 @@
 ---
 title: "Vision의 종이 마스크는 맞았고 네 모서리만 틀렸다 — 촬영 화면의 테두리가 종이를 대각선으로 자르던 까닭"
-date: 2026-12-30T10:43:36+09:00
+date: 2026-12-30T13:18:59+09:00
 app: "superscanner"
 tags: ["devlog", "image-processing"]
 summary: "펼친 문제집을 비추면 촬영 화면의 테두리가 책등 쪽 모서리를 놓치고 종이를 대각선으로 잘랐다. 밝거나 어두운 곳이 종이에서 빠지는 것처럼 보였지만, Apple Vision이 같이 주는 종이 마스크는 종이를 다 덮고 있었다. 모서리를 그 마스크로 검산하게 했고, 공개 분할 모델 셋도 같은 장면에서 재 봤다."
@@ -26,7 +26,7 @@ iOS의 첫 모서리는 Apple Vision의 문서 검출(`VNDetectDocumentSegmentat
 
 [![같은 프레임. 왼쪽은 Vision의 마스크가 종이 전체를 덮고 있고, 오른쪽은 Vision의 네 모서리가 종이를 대각선으로 자른다](/blog/superscanner-vision-mask-check/mask-vs-corners.png)](/blog/superscanner-vision-mask-check/mask-vs-corners.png)
 
-왼쪽 초록 선이 마스크의 테두리, 오른쪽 주황 선이 같은 요청이 준 네 모서리다. 마스크는 어두운 책등 쪽도 밝은 아래쪽도 다 종이로 봤다. 틀린 것은 마스크에서 네 모서리를 뽑는 단계였다. 책등 쪽 변에 파란 띠가 닿는 자리에서 마스크 가장자리가 살짝 패였고, 그 자리가 모서리로 뽑혔다. 신뢰도는 0.74–0.78이라 받아들이는 문턱 0.5를 넘는다. 그 숫자는 마스크의 신뢰도이지 모서리의 것이 아니었다.
+왼쪽 초록 선이 마스크의 테두리, 오른쪽 주황 선이 같은 요청이 준 네 모서리다. 마스크는 어두운 책등 쪽도 밝은 아래쪽도 다 종이로 봤다. 틀린 것은 마스크에서 네 모서리를 뽑는 단계였다. 틀린 모서리는 마스크의 책등 쪽 변 위, 변이 살짝 꺾이는 자리에 찍혔다. Vision이 마스크에서 모서리를 어떻게 뽑는지는 공개돼 있지 않아서 왜 거기인지는 모른다. 신뢰도는 0.74–0.78이라 받아들이는 문턱 0.5를 넘는다. 그 숫자는 마스크의 신뢰도이지 모서리의 것이 아니었다.
 
 밝기 가설은 증상을 잘 설명했지만 원인은 아니었다.
 
@@ -40,11 +40,39 @@ iOS의 첫 모서리는 Apple Vision의 문서 검출(`VNDetectDocumentSegmentat
 | 모양 검사 | 두 앱, 촬영 화면 | 마주 보는 두 변의 길이가 0.7배 넘게 다른 네모는 그 프레임을 버린다 |
 | 세 프레임 가운데값 | 두 앱, 촬영 화면 | 테두리는 최근에 찾은 세 번의 가운데값을 그린다 |
 
-마스크에서 네모를 뽑는 일은 새로 짜지 않았다. 코어에는 밝은 덩어리를 네모로 줄이는 예전 종이 찾기가 남아 있었고, 마스크를 흑백 그림으로 넘기면 그대로 돈다.
+먼저 Vision의 네모가 마스크를 얼마나 담았는지 센다. 아래 두 프레임에서 빨갛게 칠한 곳이 네모가 놓친 종이다. 담은 몫은 77%와 79%였고, Vision이 맞은 프레임은 93%를 넘었다. 그 사이의 90%를 문턱으로 잡았다.
+
+[![Vision의 네모가 놓친 마스크를 빨갛게 칠한 두 프레임. 담은 몫은 77%와 79%](/blog/superscanner-vision-mask-check/kept-share.png)](/blog/superscanner-vision-mask-check/kept-share.png)
+
+## 마스크 둘레의 네모는 볼록 껍질에서 변을 하나씩 지워 만든다
+
+마스크에서 네모를 뽑는 일은 새로 짜지 않았다. 코어에는 밝은 덩어리를 네모로 줄이는 예전 종이 찾기가 남아 있었고, 마스크를 흑백 그림으로 넘기면 그대로 돈다. 걸음은 둘이다.
+
+첫째, 마스크의 가장자리에 볼록 껍질을 씌운다. 고무줄을 두른 것과 같아서 안으로 들어간 곳은 건너뛰고, 마스크가 바깥으로 꺾이는 자리에만 꼭짓점이 남는다.
+
+[![초록은 마스크의 둘레, 흰 선은 그것을 감싼 볼록 껍질. 오른쪽은 왼쪽 아래 귀퉁이를 키운 것으로, 주황 선이 Vision의 모서리다](/blog/superscanner-vision-mask-check/hull.png)](/blog/superscanner-vision-mask-check/hull.png)
+
+오른쪽은 왼쪽 아래를 키운 것이다. 진짜 귀퉁이 쪽은 마스크가 둥글고 울퉁불퉁해서 껍질의 변이 짧게 여럿이고, Vision의 모서리(주황)는 그보다 한참 위의 변 위에 있다.
+
+둘째, 변을 하나씩 지워 넷으로 줄인다. 변 하나를 지우고 양옆의 두 변을 만날 때까지 늘이면 작은 세모만큼 넓이가 는다. 매번 그 세모가 가장 작은 변을 지운다. 이 프레임의 껍질은 변이 19개였다.
+
+[![꼭짓점 19개의 껍질과, 8개로 줄인 것](/blog/superscanner-vision-mask-check/drop-sides-1.png)](/blog/superscanner-vision-mask-check/drop-sides-1.png)
+
+[![꼭짓점 6개로 줄인 것과 마지막 4개](/blog/superscanner-vision-mask-check/drop-sides-2.png)](/blog/superscanner-vision-mask-check/drop-sides-2.png)
+
+귀퉁이를 깎던 짧은 변과 긴 변 위의 얕은 꺾임이 먼저 사라지고, 끝까지 남는 것은 종이의 긴 변 넷이다. Vision이 모서리로 고른 자리의 꺾임도 여기서 사라진다. 지워도 넓이가 거의 늘지 않기 때문이다.
+
+이 방법은 넓이를 늘리기만 한다. 껍질은 마스크를 다 감싸고, 변을 지울 때마다 세모가 더해진다. 그래서 종이를 자르는 쪽으로는 틀리지 않고, 틀린다면 종이 밖을 담는 쪽이다.
+
+## 종이를 자르던 프레임 35장이 0장이 됐다
 
 [![왼쪽은 Vision의 주황 네모가 종이를 자른 프레임에 초록 네모가 종이 전체를 두른 모습, 오른쪽은 Vision이 맞아 초록 하나만 보이는 프레임](/blog/superscanner-vision-mask-check/checked-corners.png)](/blog/superscanner-vision-mask-check/checked-corners.png)
 
 주황이 Vision의 모서리, 초록이 검산을 거친 모서리다. 오른쪽 프레임은 Vision이 맞았고 검산은 손대지 않았다.
+
+둘째 스크린샷의 프레임도 같다.
+
+[![둘째 프레임. 왼쪽은 Vision의 모서리가 종이를 자르고, 오른쪽은 검산을 거친 모서리가 종이를 두른다](/blog/superscanner-vision-mask-check/second-frame.png)](/blog/superscanner-vision-mask-check/second-frame.png)
 
 재는 데는 장면 여덟 개를 썼다. 문제집 프레임 둘과, 전에 Vision이 다 맞았던 악보책 사진 여섯 장이다. 장면마다 조금 옮기고 돌리고 밝기를 바꾼 프레임을 20장씩 만들어 160장을 돌렸다. 가장 먼 모서리가 화면 높이의 5% 넘게 벗어나면 틀린 것으로 셌다.
 
@@ -55,11 +83,31 @@ iOS의 첫 모서리는 Apple Vision의 문서 검출(`VNDetectDocumentSegmentat
 | 악보책 여섯 장 | 24 | 24 | 19 |
 | 모두 | 59 | 24 | 19 |
 
+아래는 문제집 두 프레임을 흔든 것 가운데 여덟 장씩이다. 주황이 종이를 자를 때 초록은 종이를 두르고, Vision이 맞은 프레임에서는 둘이 겹친다.
+
+[![첫 프레임을 조금씩 흔든 여덟 장. 주황은 Vision의 모서리, 초록은 검산을 거친 모서리](/blog/superscanner-vision-mask-check/shaken-1.png)](/blog/superscanner-vision-mask-check/shaken-1.png)
+
+[![둘째 프레임을 조금씩 흔든 여덟 장. 두 장은 Vision이 맞아 주황과 초록이 겹친다](/blog/superscanner-vision-mask-check/shaken-2.png)](/blog/superscanner-vision-mask-check/shaken-2.png)
+
+## 촬영 화면에는 그물이 둘 더 있다
+
+모양 검사는 네모의 마주 보는 두 변의 길이를 견준다. 종이는 어느 쪽에서 봐도 마주 보는 변이 비슷한데, 종이를 자른 네모는 한쪽 변이 반쯤 된다. 아래 왼쪽은 0.56, 검산을 거친 오른쪽은 0.87이다. 0.7 아래면 그 프레임은 못 찾은 것으로 친다.
+
+[![종이를 자른 네모의 마주 보는 변의 비는 0.56, 검산을 거친 네모는 0.87](/blog/superscanner-vision-mask-check/shape-check.png)](/blog/superscanner-vision-mask-check/shape-check.png)
+
+세 프레임 가운데값은 한 번 튄 것을 지운다. 아래는 악보책의 연달은 세 프레임이다. 둘째에서 네모가 옆 장까지 튀었지만, 셋째에서 그려지는 것(초록)은 세 번의 가운데값이라 제자리다.
+
+[![연달은 세 프레임과, 셋째에서 그려지는 가운데값. 둘째 프레임만 옆 장까지 튀었다](/blog/superscanner-vision-mask-check/median-of-three.png)](/blog/superscanner-vision-mask-check/median-of-three.png)
+
 ## 왜 이것이고 다른 것이 아닌가
 
 - **가장자리 지도로 검산하기**: 처음 계획이었다. 변마다 실제 테두리 위에 있는지 재고, 근거 없는 변은 코어의 가장자리 찾기가 찾은 변으로 바꾼다. 그런데 같은 프레임에서 가장자리 찾기는 흰 책상 위의 아랫변을 못 봐서 화면 끝까지 내려갔다. 바꿔 넣을 변이 없었다.
-- **늘 마스크에서 다시 뽑기**: 문제집에서는 결과가 같지만, 맞던 악보책에서 나빠졌다. 120장 가운데 Vision은 24장, 늘 다시 뽑으면 36장이 틀렸다. 볼록 껍질은 마스크의 삐죽한 곳까지 감싼다. 그래서 잘린 것만 고친다.
+- **늘 마스크에서 다시 뽑기**: 문제집에서는 결과가 같지만, 맞던 악보책에서 나빠졌다. 120장 가운데 Vision은 24장, 늘 다시 뽑으면 36장이 틀렸다. 볼록 껍질은 마스크의 삐죽한 곳까지 감싼다. 그래서 잘린 것만 고친다. 아래 그림이 그 경우다.
 - **모양 검사만**: 잘린 네모 34장 가운데 31장을 걸러 냈고 맞는 네모는 한 장도 안 버렸다. 하지만 버리기만 하고 고치지는 못한다. 마스크가 없는 안드로이드에서는 이것이 하나뿐인 그물이다.
+
+[![Vision이 맞은 악보책 프레임. 왼쪽은 Vision의 모서리가 마스크의 93%를 담았고, 오른쪽은 마스크에 다시 그린 흰 네모가 옆 장까지 내려간다](/blog/superscanner-vision-mask-check/always-redraw-worse.png)](/blog/superscanner-vision-mask-check/always-redraw-worse.png)
+
+왼쪽은 Vision이 맞은 프레임이다. 마스크(초록)가 책등 너머 옆 장을 조금 담고 있어서, 여기에 네모를 다시 그리면(오른쪽 흰 선) 옆 장까지 내려간다. Vision의 네모가 마스크의 93%를 담았으니 검산은 이 프레임을 건드리지 않는다.
 
 ## 다른 마스크 모델은 Vision의 마스크만 못했다
 
