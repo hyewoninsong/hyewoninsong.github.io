@@ -1,9 +1,9 @@
 ---
 title: "Is the 4% cap that keeps notes from being squeezed fitted to one book? Measured again on 63 unseen scores"
-date: 2026-12-29T12:19:22+09:00
+date: 2026-12-30T09:31:17+09:00
 app: "superscanner"
 tags: ["devlog", "data"]
-summary: "Our score scanner stands note stems upright, and that correction once squeezed notes sideways. A cap of 4% on how much it may change widths fixed it — on six pages of one Chopin book. We swept the cap over eight settings on 63 scores it had never seen. The value stays, but the limit now applies to the whole map instead of to each round — and the same limit on heights was tried and left out. Fourteen figures."
+summary: "Our score scanner stands note stems upright, and that correction once squeezed notes sideways. A cap of 4% on how much it may change widths fixed it — on six pages of one Chopin book. We swept the cap over eight settings on 63 scores it had never seen. The value stays, but the limit now applies to the whole map instead of to each round — and the same limit on heights was tried and left out. Fifteen figures."
 ---
 
 The scanner that flattens photographed sheet music has one guard against notes coming out squeezed sideways: the step that stands stems upright may not change widths by more than 4%. That number was chosen while looking at six pages of one book of Chopin études. We swept it on 63 scores it had never seen to find out whether it only fits that book. The value stays at 4%. What changed is a sentence in our own documentation that said the step "does not change widths" — it does.
@@ -108,7 +108,20 @@ Levelling the staff lines has the same structure, with heights in place of width
 
 It went the other way. One page changes heights by 8%, and capping that at 4% left its staff lines bent by more than a staff space: the 8% was the correction, not a squeeze. A loose 8% cap reduced nothing and nudged nine simulated pages. So heights get no cap. The difference is the quality of the evidence: stems are sparse and mixed with strokes that are not stems; staff lines cover the page densely and evenly.
 
+## 2026-12-30 — What tells a slanted glyph from a leaning page is continuity, not size
+
+Back to the cause. At the left end of a system the two halves of a brace and a clef's stroke stand together. They are printed 4–6° off upright, and a rule that compares each stroke with the four around it lets them vouch for one another.
+
+Comparing with the whole page removes them — but stems near the spine really do lean together, and from the whole page's view they look just as odd. Paper bends smoothly, so its lean changes gradually sideways; a printed glyph differs from the stem beside it by several degrees at once. Each stroke that passes the local rule is now held against its 24 nearest strokes, with the sideways drift among them taken out.
+
+[![On a real page the strokes the new rule drops are brace halves and a clef stroke; on a simulated page whose top corner leans, stems and bar lines all stay](/blog/superscanner-width-cap/15-trend-rule.jpg)](/blog/superscanner-width-cap/15-trend-rule.jpg)
+
+A fixed window failed first: at the page edge it held fewer than eight strokes, so the check never ran exactly where it was needed. Counting neighbours instead of measuring a window fixed that.
+
+With the cap on, the gain is small: mean lean 0.100° to 0.094° on seven real photos, 0.155° to 0.148° on 105 simulated ones. The change shows with the cap off: the worst width change on real photos is 4.8% instead of 12.8%. On the harshest leaning corners the corner's remaining lean is 0.594° before, 0.587° with the new rule and 0.689° with the whole-page rule. 16, 24 and 40 neighbours give the same result. One real photo got slightly worse in its corner (0.102° to 0.130°), within the measuring noise, and we still have no real photo of a corner leaning by degrees.
+
 ## History
 
 - 2026-12-29 — Swept the 4% cap over eight settings on 63 unseen scores. Value kept; docs corrected.
 - 2026-12-29 — Moved the cap from each round to the whole map. No cap on heights.
+- 2026-12-30 — Slanted brace and clef strokes are filtered by the trend of the 24 nearest strokes.
