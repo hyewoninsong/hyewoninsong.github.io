@@ -1,6 +1,6 @@
 ---
 title: "Is the 4% cap that keeps notes from being squeezed fitted to one book? Measured again on 63 unseen scores"
-date: 2026-12-30T09:54:01+09:00
+date: 2026-12-30T10:13:33+09:00
 app: "superscanner"
 tags: ["devlog", "data"]
 summary: "Our score scanner stands note stems upright, and that correction once squeezed notes sideways. A cap of 4% on how much it may change widths fixed it — on six pages of one Chopin book. We swept the cap over eight settings on 63 scores it had never seen. The value stays, but the limit now applies to the whole map instead of to each round — and the same limit on heights was tried and left out. Fifteen figures."
@@ -108,22 +108,24 @@ Levelling the staff lines has the same structure, with heights in place of width
 
 It went the other way. One page changes heights by 8%, and capping that at 4% left its staff lines bent by more than a staff space: the 8% was the correction, not a squeeze. A loose 8% cap reduced nothing and nudged nine simulated pages. So heights get no cap. The difference is the quality of the evidence: stems are sparse and mixed with strokes that are not stems; staff lines cover the page densely and evenly.
 
-## 2026-12-30 — What tells a slanted glyph from a leaning page is continuity, not size
+## 2026-12-30 — Three rules that remove the cause, and why none went in
 
 Back to the cause. At the left end of a system the two halves of a brace and a clef's stroke stand together. They are printed 4–6° off upright, and a rule that compares each stroke with the four around it lets them vouch for one another.
 
-Comparing with the whole page removes them — but stems near the spine really do lean together, and from the whole page's view they look just as odd. Paper bends smoothly, so its lean changes gradually sideways; a printed glyph differs from the stem beside it by several degrees at once. Each stroke that passes the local rule is now held against the strokes within 32 staff spaces, with the sideways drift among them taken out.
+**Compare with the whole page.** It worked on the squeeze, but stems near the spine really do lean together and look just as odd from the whole page's view. On simulated pages whose corner alone leans, this rule left the corner 0.1° less upright.
 
-[![On a real page the strokes the new rule drops are brace halves and a clef stroke; on a simulated page whose top corner leans, stems and bar lines stay](/blog/superscanner-width-cap/15-trend-rule.jpg)](/blog/superscanner-width-cap/15-trend-rule.jpg)
+**Compare with the trend nearby.** Paper bends smoothly; a printed glyph differs from the stem beside it at once. Holding each stroke against its 24 nearest, with the sideways drift taken out, dropped the glyphs and kept the leaning stems. It went into the core.
 
-It took two corrections. A small fixed window held too few strokes at the page edge, so the check never ran where it was needed. "The 24 nearest strokes" worked — but those 24 turned out to reach about 33 staff spaces, up to 70 on sparse pages: a wide area hidden behind a count. It is now written as a distance.
+[![On a real page the strokes the rule drops are brace halves and a clef stroke; on a simulated page whose top corner leans, stems and bar lines stay](/blog/superscanner-width-cap/15-trend-rule.jpg)](/blog/superscanner-width-cap/15-trend-rule.jpg)
 
-32 staff spaces is a quarter of the page width, and it cannot be much smaller. With the cap off, the worst width change on real photos is 12.8% with no rule, 13.7% at 12 spaces, 12.7% at 18, 8.2% at 24 and 5.2% at 32.
+Then: are 24 strokes still "nearby"? They reach about 33 staff spaces — a quarter of the page width, hidden behind a count.
 
-With the cap on, the gain is within measuring noise: mean lean 0.100° to 0.095° on seven real photos, 0.155° to 0.146° on 105 simulated ones. On the harshest leaning corners the corner's remaining lean is 0.594° before, 0.566° with the new rule and 0.689° with the whole-page rule. The 32 was chosen on photos of one book — the same question this post asked of the 4% applies to it, and other layouts are not yet measured.
+**Write it as a distance.** With the cap off, the worst width change on real photos is 12.8% with no rule, 13.7% at 12 staff spaces, 12.7% at 18, 8.2% at 24 and 5.2% at 32. Nothing that deserves the word "nearby" works, and 32 was chosen on photos of one book.
+
+So the core was reverted. With the cap on, all three rules gain no more than the measuring noise (mean lean 0.100° to 0.093–0.095° on seven real photos). This post began by asking whether 4% was fitted to one book; it could not end by adding another number fitted to the same book. What stays: the cause is confirmed, the tools can rerun the table when photos of other books arrive, and one untried route needs no number at all — tell strokes apart by kind (anything left of a system's first bar line is not a stem) instead of by lean.
 
 ## History
 
 - 2026-12-29 — Swept the 4% cap over eight settings on 63 unseen scores. Value kept; docs corrected.
 - 2026-12-29 — Moved the cap from each round to the whole map. No cap on heights.
-- 2026-12-30 — Slanted brace and clef strokes are filtered by the trend of the strokes within 32 staff spaces.
+- 2026-12-30 — Tried three rules that filter slanted brace and clef strokes; none adopted, since each needs another number chosen on one book.
