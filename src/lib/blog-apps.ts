@@ -37,6 +37,8 @@ export const BLOG_APPS: BlogAppMeta[] = [
   { key: 'voxel-roguelike', name: 'Voxel Roguelike' },
   // 종이 · 악보를 찍어 펴 주는 스캐너. 테스트 배포 단계라 소개 페이지(appSlug)가 없다.
   { key: 'superscanner', name: 'SuperScanner' },
+  // 피아노 학원의 일정 · 알림장 앱 (웹 · iOS · Android). 학원 안에서만 써서 소개 페이지(appSlug)가 없다.
+  { key: 'hyewonpiano', name: 'HyewonPiano' },
 ];
 
 const BY_KEY = new Map(BLOG_APPS.map((app) => [app.key, app]));
