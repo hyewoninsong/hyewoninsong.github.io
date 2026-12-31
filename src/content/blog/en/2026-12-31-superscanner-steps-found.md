@@ -18,7 +18,7 @@ When a photo goes in, the page unfolds on screen once. [This morning's version](
 | 4 | The page unfolds; lines turn green, the tint lifts | 1.5 s |
 | 5 | What will be removed appears in its own colour | 0.9 s |
 | 6 | Dissolve into the finished picture | 0.7 s |
-| 7 | Magenta dots where dust was erased | 1 s |
+| 7 | Magenta dots where dust was erased ([later a ring that closes on each speck](/en/blog/2026-12-31-superscanner-dust-rings/)) | 1 s |
 
 Scenes 2, 3 and 5 are new.
 
