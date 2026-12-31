@@ -51,7 +51,7 @@ It asks only when the dust step loses something: hand-picked specks, or erasing 
 1. Over the unflattened page, the lines the flattening followed appear (staff lines for a score). Their colour is how bent they are: green, amber, red.
 2. The page moves flat with the lines on it, 1.5 seconds, easing in and out. The lines turn green as it goes.
 3. The flat page fades into the finished picture: shadows leave, paper whitens.
-4. Erased specks flash magenta and fade.
+4. Erased specks flash magenta and fade. (Later the same day this became [a ring that closes on each speck](/en/blog/2026-12-31-superscanner-dust-rings/).)
 
 ![A score at three moments: bent staves in yellow, half way, all green](/blog/superscanner-result-steps/unfold-score.png)
 
