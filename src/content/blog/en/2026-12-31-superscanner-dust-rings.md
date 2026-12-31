@@ -54,7 +54,7 @@ The card covered a quarter of the screen. While rubbing, the only thing you use 
 
 ![The folded card: Move, Erase, Restore, the erased count and an arrow](/blog/superscanner-dust-rings/card-folded.png)
 
-It does not reopen when you lift your finger; the arrow does that. And the page must not move when the card folds, because it folds at the moment a finger lands. On Android the card used to take room below the page, so it now floats over it.
+It does not reopen when you lift your finger; the arrow does that. (The Move tool has since been removed, so there are two tools now; the drag and erase rules changed in the [next post](/en/blog/2026-12-31-superscanner-dust-hold-to-rub/).) And the page must not move when the card folds, because it folds at the moment a finger lands. On Android the card used to take room below the page, so it now floats over it.
 
 ## The replay erases with the same ring
 
