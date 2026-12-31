@@ -113,7 +113,7 @@ Distances are a share of the frame's height. The workbook's true corners were se
 
 [![A score-book photo at preview size. Mask and orange quadrilateral reach across the fold onto the facing page; the white line is the real page](/blog/superscanner-vision-mask-check/mask-takes-facing-page.png)](/blog/superscanner-vision-mask-check/mask-takes-facing-page.png)
 
-One score-book photo was wrong in 18 of 20 frames at preview size, before and after. The mask itself reaches over the fold, so corners and mask agree. The facing page is paper too.
+One score-book photo was wrong in 18 of 20 frames at preview size, before and after. The mask itself reaches over the fold, so corners and mask agree. The facing page is paper too. Books with an upright fold were fixed the next day by [finding the fold in the photo and cutting the mask there](/en/blog/2026-12-31-superscanner-book-fold/). A book lying sideways, like this one, still fails.
 
 The failing scene is two frames of one book on one desk, rebuilt from screenshots rather than original photos, and the four thresholds were chosen on it and the six score-book photos. None of this has run on a device yet; what is confirmed is that Vision on a Mac returns the same request's mask at the same size.
 
