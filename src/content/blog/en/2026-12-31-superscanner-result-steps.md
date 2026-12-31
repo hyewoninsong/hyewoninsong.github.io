@@ -73,4 +73,4 @@ All correction lives in one shared C++ core. If the app looked for lines itself,
 
 ## Where it stands
 
-The colour step has no "what was found" yet; the core does not return its shadow map. And smoothness still needs a real device: our captures ran at 6 to 10 frames a second, too slow to judge.
+What the colour step finds went in the same afternoon; see [the next post](/en/blog/2026-12-31-superscanner-steps-found/). Smoothness still needs a real device: our captures ran at 6 to 10 frames a second, too slow to judge.
