@@ -1,9 +1,9 @@
 ---
 title: "A left-hand note got beamed to the right hand — the model was wrong about one note's voice"
-date: 2027-01-01T17:12:15+09:00
+date: 2027-01-01T18:09:34+09:00
 app: "superscanner"
 tags: ["devlog", "data", "design"]
-summary: "Converting a scanned piano page put a long stem between the two staves. The recognition model had picked the wrong voice for one note on a near tie, and the assembly step turned that into beams across both staves. Instead of patching the finished score, we correct what was read and have it assembled again. Mixed measures on nine pages went from 9 to 0. Eight pictures."
+summary: "Converting a scanned piano page put a long stem between the two staves. The recognition model had picked the wrong voice for one note on a near tie, and the assembly step turned that into beams across both staves. Instead of patching the finished score, we correct what was read and have it assembled again. Mixed measures on nine pages went from 9 to 0. Three more tries along the same line did not hold. Fifteen pictures."
 ---
 
 When SuperScanner turns a scanned piano page into an editable score, left-hand and right-hand notes no longer end up on each other's beams. One label on one note was wrong; on screen it looked as if the two hands had swapped.
@@ -84,3 +84,60 @@ We also tried moving the two existing repairs (misread tuplets, measures split b
 ## Where it stands
 
 The 2.0 threshold comes from ten corrected notes (margins 0.015–1.386), and five of the nine pages are one piece. A misvoiced note without a beam, and a beam's first note read twice as a quarter, are still untouched.
+
+## 2027-01-01 — Three more things tried the same way; none of them held
+
+The voice fix worked by swapping a hesitant record for the model's second choice. We measured whether that carries to the errors that are left. Three tries, three no's, for different reasons.
+
+### Making measures add up with second choices makes the score worse
+
+In 28 cells that did not add up, each note was swapped for its second-choice length and the score assembled again; a change was kept only when its cell became exact and no other broke. Four cells "passed". All four were notes the model was sure of (margins 4.6–7.4), turned from a quarter into a whole note or a sixteenth into a dotted half.
+
+![Before (top) and after the "fix" (bottom). The orange mark on the left hand is gone, and a whole note that is not in the print has appeared](/blog/superscanner-score-voice/fake-fix.png)
+
+A missing note was papered over by stretching another. Limited to margins under 2.0 there were zero to two candidates a page and no cell passed.
+
+### Touching up the picture does not help evenly
+
+The same page read from a photo and from a clean image agreed on 295 of 342 symbols. Most of the rest is one measure: triplets in the photo, plain sixteenths in the clean image.
+
+![The same two measures: read from the photo (top, with triplet brackets) and from the clean image (bottom)](/blog/superscanner-score-voice/photo-vs-clean.png)
+
+So six pages were fed in nine altered versions. These three look alike to the eye: as is, lightly blurred, blurred more.
+
+![Three pictures of the same lines: as is, light blur, stronger blur](/blog/superscanner-score-voice/pictures-three.png)
+
+What is read from them is not alike at all.
+
+![Read as is: 4/4, sixteenths in fours](/blog/superscanner-score-voice/read-as-is.png)
+
+![Read from the light blur: the meter becomes 7/8 and triplet brackets appear](/blog/superscanner-score-voice/read-blur-light.png)
+
+![Read from the stronger blur: 4/4 again, but the staves mix at the end of the second measure](/blog/superscanner-score-voice/read-blur-strong.png)
+
+![Read with 5% cut off each edge: no triplets, but the grand staff is read as single staves](/blog/superscanner-score-voice/read-cropped.png)
+
+| Picture (six pages) | Notes read as triplets | Cells that do not add up |
+|---|---|---|
+| As is | 140 | 22 |
+| Light blur | 237 | 30 |
+| Stronger blur | 40 | 23 |
+| Halved | 157 | 17 |
+| Sharpened | 128 | 21 |
+| More contrast | 80 | 27 |
+| Edges cut 5% | 194 | 28 |
+
+One page swings from 0 to 181 triplet notes depending on the touch-up, and what fixes one page breaks another.
+
+### A "look here" mark only works for accidentals
+
+With pitch and accidental margins exported too, and disagreement between three photos of the same page standing in for errors (about 5,000 aligned notes): a margin under 1 catches half of the accidental disagreements with one mark in three being real. For pitch and length nine marks in ten are noise, and the commonest error — a note missed or read twice — has no per-note score to point at. We did not build the mark.
+
+### What it taught
+
+A measure that adds up is not evidence of a fix. The second choice is used only where the model hesitated and something else in the music points the same way.
+
+## History
+
+- 2027-01-01 — Misvoiced notes and stray slur ends are corrected in what was read.
+- 2027-01-01 — Second-choice lengths, picture touch-ups and marks for unsure notes were tried and left out.
