@@ -46,7 +46,7 @@ With at most four short lines a page, the numbers hardly move. Why a cut exists 
 
 It builds a map: for every point of the result, how far up or down to look in the source. A book page bends differently from place to place, so one rotation cannot do it. Four steps.
 
-**One: slopes from the lines.** Each traced line is smoothed over five points, the slope taken at every point, and the values dropped into a grid of 7px cells (half a staff space). On page 92, 4,573 of 83,248 cells get a value.
+**One: slopes from the lines.** Each traced line is smoothed over five points, the slope taken at every point (changed on 2027-01-02 to the slope of a straight line fitted through two points either side: the mean repeated the end value where a line runs out and [left the ends of the staves curled](/en/blog/2027-01-02-superscanner-staff-ends/)), and the values dropped into a grid of 7px cells (half a staff space). On page 92, 4,573 of 83,248 cells get a value.
 
 **Two: spread.** Notes and text away from the lines must move too, so every cell needs a slope. Three scales are mixed: a tight blur (1.5 spaces) near the data, one four times wider for the gaps, and the page average beyond that.
 

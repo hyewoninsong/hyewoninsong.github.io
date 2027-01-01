@@ -12,7 +12,7 @@ SuperScanner flattens a bent score by trying a correction, measuring again, and 
 
 A round has two steps: level the staff lines, then stand the stems and bar lines upright. Both follow the same frame. This post follows the levelling; the arithmetic is covered in [the four steps of levelling](/en/blog/2026-12-28-superscanner-wander-level/) and [turning slopes into a path](/en/blog/2026-12-28-superscanner-level-remap/).
 
-First, slopes are read off the traced staff lines. A line has one height per vertical strip, one staff space wide. The heights are smoothed over five points, and the slope at a point is the height difference of its two neighbours divided by their distance.
+First, slopes are read off the traced staff lines. A line has one height per vertical strip, one staff space wide. The heights are smoothed over five points, and the slope at a point is the height difference of its two neighbours divided by their distance. (Changed on 2027-01-02: the slope is now that of a straight line fitted through two points either side. Why is in [the post on curled staff ends](/en/blog/2027-01-02-superscanner-staff-ends/).)
 
 [![The top system of page 92 with its staff lines coloured by slope, and one line enlarged to show the per-strip points and the slope arithmetic](/blog/superscanner-level-rounds/01-slopes.jpg)](/blog/superscanner-level-rounds/01-slopes.jpg)
 
